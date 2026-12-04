@@ -8,6 +8,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { traerTodo } from "@/lib/paginar";
 import { queryKeys } from "@/lib/query-client";
 
 // Única institución; heredado del esquema multi-clínica de Laravel.
@@ -120,14 +121,17 @@ function mensajeError(error: { code?: string; message: string }, accion: string)
 }
 
 export async function fetchPacientes(): Promise<Paciente[]> {
-  const { data, error } = await supabase
-    .from("pacientes")
-    .select("*")
-    .order("apellidos", { ascending: true })
-    .order("nombres", { ascending: true })
-    .limit(5000);
+  const { data, error } = await traerTodo((de, a) =>
+    supabase
+      .from("pacientes")
+      .select("*")
+      .order("apellidos", { ascending: true })
+      .order("nombres", { ascending: true })
+      .order("id")
+      .range(de, a)
+  );
   if (error) throw new Error(`Error al cargar pacientes: ${error.message}`);
-  return data || [];
+  return (data as Paciente[]) || [];
 }
 
 export async function fetchPaciente(id: string): Promise<Paciente> {

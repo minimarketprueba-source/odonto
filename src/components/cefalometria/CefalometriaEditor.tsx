@@ -708,6 +708,22 @@ export function CefalometriaEditor({
       toast.warning('Cargue primero una radiografía para digitalizar.');
       return;
     }
+    // Antes de que la placa salga del equipo hay que preguntar.
+    let usarGemini = false;
+    if (!esFrontal && obtenerGeminiApiKey()) {
+      const respuesta = await showSwal({
+        icon: 'warning',
+        title: '¿Enviar la radiografía a Google?',
+        text: 'Gemini necesita recibir la imagen. Si la placa tiene impreso el nombre u otro dato del paciente, también se envía. Con el detector local la imagen no sale de este equipo.',
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'Enviar a Google',
+        denyButtonText: 'Usar detector local',
+        cancelButtonText: 'Cancelar',
+      });
+      if (!respuesta.isConfirmed && !respuesta.isDenied) return;
+      usarGemini = respuesta.isConfirmed;
+    }
     setProcesandoIA(true);
     try {
       setModoCalibracion(false);
@@ -717,7 +733,8 @@ export function CefalometriaEditor({
         imgRef.current,
         imgDimensions.width,
         imgDimensions.height,
-        esFrontal
+        esFrontal,
+        usarGemini
       );
       setHistorialPuntos([]);
       setPuntosAjustadosManual(new Set());
@@ -744,7 +761,6 @@ export function CefalometriaEditor({
       const res = await generarInformeClinicoIA(
         mediciones,
         sintesisRicketts,
-        pacienteNombre,
         calibracion
       );
       setInformeIA(res.texto);

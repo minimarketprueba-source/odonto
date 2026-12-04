@@ -215,7 +215,7 @@ export interface ResultadoDeteccionIA {
 
 /**
  * Motor híbrido de autodigitalización cefalométrica:
- * 1) Si hay API Key de Gemini configurada, solicita coordenadas normalizadas a Gemini 2.5 Flash Vision
+ * 1) Si hay API Key de Gemini configurada Y se autorizó enviar la placa (`usarGemini`), solicita coordenadas normalizadas a Gemini 2.5 Flash Vision
  *    y las valida fisiológicamente con `validarYCompletarPuntosIA`.
  * 2) Si no hay API key, está sin conexión o la placa bloquea lectura Canvas, aplica el detector local WebCeph.
  */
@@ -223,12 +223,14 @@ export async function detectarPuntosConIA(
   img: HTMLImageElement | null,
   imgW: number,
   imgH: number,
-  esFrontal = false
+  esFrontal = false,
+  // La radiografía solo sale del equipo si quien la usa lo aceptó en pantalla.
+  usarGemini = false
 ): Promise<ResultadoDeteccionIA> {
   const puntosLocales = detectarPuntosVisionLocal(img, imgW, imgH, esFrontal);
   const apiKey = obtenerGeminiApiKey();
 
-  if (apiKey && img && !esFrontal) {
+  if (usarGemini && apiKey && img && !esFrontal) {
     const b64 = convertirImagenABase64(img);
     if (b64) {
       try {
@@ -430,7 +432,6 @@ export interface ResultadoInformeIA {
 export async function generarInformeClinicoIA(
   mediciones: MedicionResultado[],
   sintesis: SintesisRicketts,
-  pacienteNombre: string,
   calibracion?: CalibracionRegla
 ): Promise<ResultadoInformeIA> {
   const informeBase = generarInformeClinicoExpertoLocal(mediciones, sintesis, calibracion);
@@ -446,7 +447,7 @@ export async function generarInformeClinicoIA(
       .join('\n');
 
     const prompt = [
-      `Eres un ortodoncista especialista redactando un informe cefalométrico clínico conciso para la historia clínica del paciente "${pacienteNombre}".`,
+      `Eres un ortodoncista especialista redactando un informe cefalométrico clínico conciso para una historia clínica. No incluyas nombres ni datos personales.`,
       'Usa exclusivamente los valores numéricos provistos (no inventes mediciones que no estén en la lista).',
       'Organiza el texto en español claro con las secciones: BIOTIPO Y PATRÓN ESQUELÉTICO, DIAGNÓSTICO DENTO-ALVEOLAR, PERFIL ESTÉTICO Y PLAN DE TRATAMIENTO ORIENTATIVO.',
       `\nSíntesis VERT: ${sintesis.biotipo} (VERT ${sintesis.vert ?? '—'}), ${sintesis.claseEsqueletica}`,

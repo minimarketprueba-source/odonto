@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase", () => {
     const registro = { tabla, filtros: [] as string[] };
     CONSULTAS.push(registro);
     const api: any = {};
-    for (const m of ["select", "gte", "lt", "lte", "eq", "order", "limit"]) {
+    for (const m of ["select", "gte", "lt", "lte", "eq", "order", "range"]) {
       api[m] = (...args: any[]) => {
         if (m !== "select") registro.filtros.push(`${m}:${args.join(",")}`);
         return api;

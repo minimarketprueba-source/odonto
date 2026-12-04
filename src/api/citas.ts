@@ -6,6 +6,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { traerTodo } from "@/lib/paginar";
 import { queryKeys } from "@/lib/query-client";
 
 export const ESTADOS_CITA = [
@@ -136,13 +137,16 @@ export async function fetchCitasDelDia(fecha: string): Promise<Cita[]> {
 }
 
 export async function fetchCitasRango(desde: string, hasta: string): Promise<Cita[]> {
-  const { data, error } = await supabase
-    .from("citas")
-    .select(CITA_SELECT)
-    .gte("fecha", desde)
-    .lte("fecha", hasta)
-    .order("fecha", { ascending: true })
-    .limit(5000);
+  const { data, error } = await traerTodo((de, a) =>
+    supabase
+      .from("citas")
+      .select(CITA_SELECT)
+      .gte("fecha", desde)
+      .lte("fecha", hasta)
+      .order("fecha", { ascending: true })
+      .order("id")
+      .range(de, a)
+  );
   if (error) throw new Error(`Error al cargar las citas del rango: ${error.message}`);
   return (data as unknown as Cita[]) || [];
 }

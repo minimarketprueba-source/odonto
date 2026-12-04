@@ -13,6 +13,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { traerTodo } from "@/lib/paginar";
 import { avisarEsquemaFaltante } from "@/lib/esquema";
 
 export interface AtencionProductividad {
@@ -147,7 +148,8 @@ export async function fetchProduccionDental(
   const hastaInstante = new Date(`${hastaISO}T00:00:00`).toISOString();
 
   // --- 1. Producción clínica: los procedimientos asentados ---
-  let consultaEvoluciones = supabase
+  const consultaEvoluciones = (de: number, a: number) => {
+    let consulta = supabase
     .from("evoluciones_clinicas")
     .select(`
       id,
@@ -164,13 +166,15 @@ export async function fetchProduccionDental(
     .gte("fecha_registro", desdeInstante)
     .lt("fecha_registro", hastaInstante)
     .order("fecha_registro", { ascending: true })
-    .limit(5000);
+    .order("id");
 
-  if (medicoId && medicoId !== "todos" && medicoId !== "mi_usuario") {
-    consultaEvoluciones = consultaEvoluciones.eq("medico_id", medicoId);
-  }
+    if (medicoId && medicoId !== "todos" && medicoId !== "mi_usuario") {
+      consulta = consulta.eq("medico_id", medicoId);
+    }
+    return consulta.range(de, a);
+  };
 
-  const { data: datosEvoluciones, error: errorEvoluciones } = await consultaEvoluciones;
+  const { data: datosEvoluciones, error: errorEvoluciones } = await traerTodo(consultaEvoluciones);
   if (errorEvoluciones && !avisarEsquemaFaltante(errorEvoluciones, "Reportes · evoluciones clínicas")) {
     console.error("Error al cargar la producción clínica:", errorEvoluciones);
   }
@@ -212,23 +216,29 @@ export async function fetchProduccionDental(
   // --- 2. Dinero: lo cobrado y lo que queda por cobrar ---
   const facturacion: ResumenFacturacion = { cobrado: 0, presupuestado: 0, pendiente: 0, planes: 0 };
 
-  const { data: pagos, error: errorPagos } = await supabase
-    .from("pagos_presupuesto")
-    .select("monto, fecha")
-    .gte("fecha", fechaDesde)
-    .lt("fecha", hastaISO)
-    .limit(5000);
+  const { data: pagos, error: errorPagos } = await traerTodo((de, a) =>
+    supabase
+      .from("pagos_presupuesto")
+      .select("monto, fecha")
+      .gte("fecha", fechaDesde)
+      .lt("fecha", hastaISO)
+      .order("id")
+      .range(de, a)
+  );
   if (errorPagos && !avisarEsquemaFaltante(errorPagos, "Reportes · pagos")) {
     console.error("Error al cargar los pagos:", errorPagos);
   }
   for (const p of (pagos ?? []) as { monto: unknown }[]) facturacion.cobrado += Number(p.monto) || 0;
 
-  const { data: presupuestos, error: errorPresupuestos } = await supabase
-    .from("presupuestos")
-    .select("total, saldo_pendiente, estado, created_at")
-    .gte("created_at", desdeInstante)
-    .lt("created_at", hastaInstante)
-    .limit(5000);
+  const { data: presupuestos, error: errorPresupuestos } = await traerTodo((de, a) =>
+    supabase
+      .from("presupuestos")
+      .select("total, saldo_pendiente, estado, created_at")
+      .gte("created_at", desdeInstante)
+      .lt("created_at", hastaInstante)
+      .order("id")
+      .range(de, a)
+  );
   if (errorPresupuestos && !avisarEsquemaFaltante(errorPresupuestos, "Reportes · presupuestos")) {
     console.error("Error al cargar los presupuestos:", errorPresupuestos);
   }
@@ -243,16 +253,18 @@ export async function fetchProduccionDental(
   }
 
   // --- 3. Citas del período, por estado ---
-  let consultaCitas = supabase
-    .from("citas")
-    .select("estado, medico_id")
-    .gte("fecha", fechaDesde)
-    .lte("fecha", fechaHasta)
-    .limit(5000);
-  if (medicoId && medicoId !== "todos" && medicoId !== "mi_usuario") {
-    consultaCitas = consultaCitas.eq("medico_id", medicoId);
-  }
-  const { data: citas, error: errorCitas } = await consultaCitas;
+  const { data: citas, error: errorCitas } = await traerTodo((de, a) => {
+    let consulta = supabase
+      .from("citas")
+      .select("estado, medico_id")
+      .gte("fecha", fechaDesde)
+      .lte("fecha", fechaHasta)
+      .order("id");
+    if (medicoId && medicoId !== "todos" && medicoId !== "mi_usuario") {
+      consulta = consulta.eq("medico_id", medicoId);
+    }
+    return consulta.range(de, a);
+  });
   if (errorCitas && !avisarEsquemaFaltante(errorCitas, "Reportes · citas")) {
     console.error("Error al cargar las citas:", errorCitas);
   }

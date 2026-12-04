@@ -31,6 +31,8 @@ module.exports = {
     'react-hooks/rules-of-hooks': 'error',
     'react-hooks/exhaustive-deps': 'warn',
     'jsx-a11y/anchor-is-valid': 'warn',
+    // `Input` es nuestra casilla: sin esto un <label> que la envuelve parece suelto.
+    'jsx-a11y/label-has-associated-control': ['error', { controlComponents: ['Input'], depth: 3 }],
     'no-console': ['warn', { allow: ['warn', 'error'] }],
   },
   settings: {

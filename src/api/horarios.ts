@@ -8,6 +8,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { traerTodo } from "@/lib/paginar";
 import { queryKeys } from "@/lib/query-client";
 
 // Coincide con Date.getDay(): 0 = domingo ... 6 = sábado.
@@ -78,13 +79,16 @@ export async function deleteHorario(id: string): Promise<void> {
 // --- Ausencias ---
 
 export async function fetchAusencias(): Promise<Ausencia[]> {
-  const { data, error } = await supabase
-    .from("ausencias_medicos")
-    .select("id, medico_id, desde, hasta, motivo")
-    .order("desde", { ascending: false })
-    .limit(1000);
+  const { data, error } = await traerTodo((de, a) =>
+    supabase
+      .from("ausencias_medicos")
+      .select("id, medico_id, desde, hasta, motivo")
+      .order("desde", { ascending: false })
+      .order("id")
+      .range(de, a)
+  );
   if (error) throw new Error(`Error al cargar las ausencias: ${error.message}`);
-  return data || [];
+  return (data as Ausencia[]) || [];
 }
 
 export async function createAusencia(input: CreateAusenciaInput): Promise<void> {

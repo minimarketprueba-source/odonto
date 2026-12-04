@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { traerTodo } from "@/lib/paginar";
 import { generarUuid } from '@/lib/uuid';
 import { toast } from "sonner";
 import { esColumnaInexistente, esTablaInexistente, type ErrorSupabase } from "@/lib/esquema";
@@ -287,13 +288,15 @@ export function useSaveOdontogramaRegistro() {
 // 4. API: Presupuestos y Planes de Tratamiento
 // ---------------------------------------------------------------------------
 export async function fetchPresupuestos(pacienteId?: string): Promise<Presupuesto[]> {
-  let query = supabase.from("presupuestos").select("*, pacientes(nombres, apellidos, documento)");
-  if (pacienteId) {
-    query = query.eq("paciente_id", pacienteId);
-  }
-  const { data, error } = await query.order("created_at", { ascending: false });
+  const { data, error } = await traerTodo((de, a) => {
+    let query = supabase.from("presupuestos").select("*, pacientes(nombres, apellidos, documento)");
+    if (pacienteId) {
+      query = query.eq("paciente_id", pacienteId);
+    }
+    return query.order("created_at", { ascending: false }).order("id").range(de, a);
+  });
   if (error) handleDbError(error, "presupuestos");
-  return data || [];
+  return (data as Presupuesto[]) || [];
 }
 
 export async function createPresupuesto(pacienteId: string, titulo: string): Promise<Presupuesto> {
