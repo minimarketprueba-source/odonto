@@ -27,7 +27,7 @@ describe("copia de seguridad", () => {
     expect(csv).toContain("'=1+1;+595 983 559700");
   });
 
-  it("trae las cuatro planillas con sus cantidades", async () => {
+  it("trae todas las planillas con sus cantidades", async () => {
     RESPUESTAS.pacientes = { data: [{ id: "1" }, { id: "2" }], error: null };
     const r = await generarRespaldo(new Date("2026-12-04T10:00:00"));
     expect(r.nombre).toBe("copia-de-seguridad-2026-12-04.zip");
@@ -36,6 +36,12 @@ describe("copia de seguridad", () => {
       presupuestos: 0,
       procedimientos_de_presupuestos: 0,
       pagos: 0,
+      anamnesis: 0,
+      historia_clinica: 0,
+      odontogramas: 0,
+      periodontogramas: 0,
+      recetas: 0,
+      medicamentos_recetados: 0,
     });
   });
 

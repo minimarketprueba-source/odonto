@@ -1,6 +1,6 @@
 /**
- * Copia de seguridad descargable: pacientes, presupuestos y pagos en planillas
- * que abren en Excel. Es para CONSERVAR y consultar los datos; no hay una
+ * Copia de seguridad descargable: pacientes, historia clínica, odontogramas,
+ * recetas, presupuestos y pagos en planillas que abren en Excel. Es para CONSERVAR y consultar los datos; no hay una
  * pantalla que los vuelva a cargar.
  *
  * Trae solo lo de la empresa activa (lo garantiza la base) y TODO o nada: una
@@ -12,7 +12,11 @@ import { armarZip } from "@/lib/zip";
 
 type Fila = Record<string, unknown>;
 
-const PLANILLAS = [
+const PACIENTE = "paciente:pacientes(apellidos, nombres, documento)";
+const ODONTOLOGO = "odontologo:medicos(apellidos, nombres)";
+
+/** `orden` es la columna única de la tabla (casi siempre `id`): sin ella las tandas se pisan. */
+const PLANILLAS: { archivo: string; tabla: string; select: string; orden?: string }[] = [
   { archivo: "pacientes", tabla: "pacientes", select: "*" },
   {
     archivo: "presupuestos",
@@ -30,7 +34,26 @@ const PLANILLAS = [
     tabla: "pagos_presupuesto",
     select: "*, presupuesto:presupuestos(titulo, paciente:pacientes(apellidos, nombres, documento))",
   },
-] as const;
+  {
+    archivo: "anamnesis",
+    tabla: "paciente_anamnesis",
+    select: `*, ${PACIENTE}`,
+    orden: "paciente_id",
+  },
+  {
+    archivo: "historia_clinica",
+    tabla: "evoluciones_clinicas",
+    select: `*, ${PACIENTE}, ${ODONTOLOGO}`,
+  },
+  { archivo: "odontogramas", tabla: "odontograma_registros", select: `*, ${PACIENTE}` },
+  { archivo: "periodontogramas", tabla: "periodontogramas", select: `*, ${PACIENTE}, ${ODONTOLOGO}` },
+  { archivo: "recetas", tabla: "recetas", select: `*, ${PACIENTE}, ${ODONTOLOGO}` },
+  {
+    archivo: "medicamentos_recetados",
+    tabla: "receta_items",
+    select: `*, receta:recetas(numero, fecha, anulada_at, ${PACIENTE})`,
+  },
+];
 
 /** Convierte lo anidado en columnas: presupuesto.paciente.nombres → presupuesto_paciente_nombres. */
 function aplanar(fila: Fila, prefijo = "", salida: Fila = {}): Fila {
@@ -92,7 +115,11 @@ export async function generarRespaldo(ahora = new Date()): Promise<Respaldo> {
 
   for (const p of PLANILLAS) {
     const { data, error } = await traerTodo((de, a) =>
-      supabase.from(p.tabla).select(p.select).order("id").range(de, a)
+      supabase
+        .from(p.tabla)
+        .select(p.select)
+        .order(p.orden ?? "id")
+        .range(de, a)
     );
     if (error) throw new Error(`No se pudo leer ${p.archivo.replace(/_/g, " ")}: ${error.message}`);
     const filas = (data ?? []) as Fila[];

@@ -22,7 +22,8 @@ export function CopiaSeguridad() {
       const c = respaldo.cantidades;
       setResumen(
         `${respaldo.nombre}: ${c.pacientes} pacientes, ${c.presupuestos} presupuestos, ` +
-          `${c.procedimientos_de_presupuestos} procedimientos y ${c.pagos} pagos.`
+          `${c.pagos} pagos, ${c.historia_clinica} notas de historia clínica, ` +
+          `${c.odontogramas} marcas de odontograma y ${c.recetas} recetas.`
       );
       toast.success("Copia de seguridad descargada.");
     } catch (error) {
@@ -36,8 +37,9 @@ export function CopiaSeguridad() {
     <section className="rounded-xl border bg-card p-4 space-y-3">
       <h3 className="font-semibold">Copia de seguridad</h3>
       <p className="text-sm text-muted-foreground">
-        Descarga un archivo con los pacientes, presupuestos y pagos en planillas de Excel. No incluye
-        odontogramas, historia clínica, recetas ni imágenes. Tiene datos personales: guárdelo en un
+        Descarga un archivo con planillas de Excel: pacientes, anamnesis, historia clínica,
+        odontogramas, periodontogramas, recetas, presupuestos y pagos. No incluye imágenes,
+        radiografías, consentimientos, citas ni cefalometrías. Tiene datos de salud: guárdelo en un
         lugar seguro.
       </p>
       <Button onClick={descargar} disabled={generando} className="gap-2">

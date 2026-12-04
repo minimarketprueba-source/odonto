@@ -475,9 +475,10 @@ tabla, la pantalla lo dice. Otras decisiones:
 ## Copia de seguridad (2026-12-04)
 
 Mantenimiento → Consultorio → **Descargar copia** (solo admin): zip con CSV de
-pacientes, presupuestos, procedimientos y pagos de la empresa activa
-(`src/lib/respaldo.ts`). Es todo o nada. **No** incluye odontograma, historia
-clínica, recetas ni imágenes, y no hay pantalla para restaurar.
+pacientes, presupuestos, procedimientos, pagos, anamnesis, historia clínica,
+odontogramas, periodontogramas y recetas de la empresa activa
+(`src/lib/respaldo.ts`). Es todo o nada. **No** incluye imágenes,
+consentimientos, citas ni cefalometrías, y no hay pantalla para restaurar.
 Las listas grandes se traen con `traerTodo` (`src/lib/paginar.ts`): Supabase
 corta en 1.000 filas sin avisar.
 
