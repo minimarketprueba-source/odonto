@@ -509,6 +509,15 @@ importan. Probado con UNA sola placa; sus contornos no sirven, solo los puntos.
 `127.0.0.1:8765`, permitido en la CSP. Si cambia la dirección de la app,
 actualizar `ORIGENES` en ese programa.
 
+**Ajuste a la placa** (`src/lib/cefalometria-ajuste.ts`, 2026-12-04): con los
+puntos del modelo, (1) la plantilla entera se deforma con thin-plate spline
+para pasar por TODOS los detectados (antes solo S-Na-Me: R1-R4 no coincidían
+con Go/Ar y la rama hacía un pico), y (2) perfil blando y mandíbula se pegan
+al borde claro→oscuro de la imagen y se guardan como líneas corregidas
+(`calibracion.contornos`); los puntos de plantilla sobre esas líneas (G', Na',
+R2, R4…) se mueven con ellas. Límite: el apoyo nasal del cefalostato es un
+borde fuerte y puede llevarse G'. Molares e incisivos siguen siendo plantilla.
+
 ## Los logos
 
 | Archivo | Para qué | Dónde se usa |
@@ -580,7 +589,7 @@ genérico en el menú y la pestaña. Ahora (`src/lib/icono-desde-logo.ts`):
 ```bash
 npm run dev          # Vite (puerto 5173)
 npm run build        # tsc && vite build (el type-check bloquea el build)
-npm run test:run     # Vitest una corrida (323 tests)
+npm run test:run     # Vitest una corrida (327 tests)
 npm run lint         # eslint --max-warnings 0
 npm run type-check   # tsc --noEmit
 npm run instalacion  # regenera supabase/instalacion_completa.sql

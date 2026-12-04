@@ -27,6 +27,7 @@ import {
 } from '@/lib/cefalometria-ia';
 import { leerPuntosImportados } from '@/lib/importar-puntos';
 import { pedirAnalisisLocal } from '@/lib/analisis-local';
+import { ajustarLineasALaPlaca, leerGrises } from '@/lib/cefalometria-ajuste';
 import {
   EstudioCefalometrico,
   PuntosCefalometricosMap,
@@ -665,6 +666,18 @@ export function CefalometriaEditor({
     setMoviendoGuia(true);
   };
 
+  /** Puntos y calibración con las líneas del perfil y la mandíbula pegadas a la placa. */
+  const pegarLineasALaPlaca = (
+    nuevos: PuntosCefalometricosMap,
+    detectados: string[]
+  ): { puntos: PuntosCefalometricosMap; calibracion: CalibracionRegla } => {
+    const limpia = sinAjustesDeLineas(calibracion);
+    const gris = imgRef.current ? leerGrises(imgRef.current) : null;
+    if (!gris) return { puntos: nuevos, calibracion: limpia };
+    const ajuste = ajustarLineasALaPlaca(gris, nuevos, new Set(detectados));
+    return { puntos: ajuste.puntos, calibracion: { ...limpia, contornos: ajuste.contornos } };
+  };
+
   // Puntos generados por el programa de análisis de la computadora.
   const handleImportarPuntos = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const archivo = e.target.files?.[0];
@@ -673,7 +686,7 @@ export function CefalometriaEditor({
     try {
       const img = imgRef.current;
       if (!img?.naturalWidth) throw new Error('Espere a que cargue la radiografía.');
-      const { puntos: nuevos, dudoso } = leerPuntosImportados(
+      const { puntos: nuevos, dudoso, detectados } = leerPuntosImportados(
         await archivo.text(),
         img.naturalWidth,
         img.naturalHeight
@@ -689,8 +702,9 @@ export function CefalometriaEditor({
         });
         if (!isConfirmed) return;
       }
-      setPuntos(nuevos);
-      setCalibracion(sinAjustesDeLineas);
+      const pegado = pegarLineasALaPlaca(nuevos, detectados);
+      setPuntos(pegado.puntos);
+      setCalibracion(pegado.calibracion);
       setHistorialPuntos([]);
       setPuntosAjustadosManual(new Set());
       setPuntoActivoId('');
@@ -850,13 +864,20 @@ export function CefalometriaEditor({
       setModoMoverVista(false);
       setMostrarContornos(true);
       let res: Awaited<ReturnType<typeof detectarPuntosConIA>> | null = null;
+      let calNueva = sinAjustesDeLineas(calibracion);
       if (usarProgramaLocal && imgRef.current) {
         const texto = await pedirAnalisisLocal(imgRef.current);
         if (texto) {
           const { naturalWidth, naturalHeight } = imgRef.current;
-          const { puntos: delModelo, dudoso } = leerPuntosImportados(texto, naturalWidth, naturalHeight);
+          const { puntos: delModelo, dudoso, detectados } = leerPuntosImportados(
+            texto,
+            naturalWidth,
+            naturalHeight
+          );
+          const pegado = pegarLineasALaPlaca(delModelo, detectados);
+          calNueva = pegado.calibracion;
           res = {
-            puntos: delModelo,
+            puntos: pegado.puntos,
             metodo: 'cephtrace',
             detalle: `${dudoso ? 'El análisis fue dudoso: revise cada punto. ' : ''}Puntos de CephTrace (solo uso académico).`,
           };
@@ -883,10 +904,10 @@ export function CefalometriaEditor({
       setPuntosAjustadosManual(new Set());
       setPuntoActivoId('');
       setPuntos(res.puntos);
-      setCalibracion(sinAjustesDeLineas);
+      setCalibracion(calNueva);
       setMetodoDeteccionIA(res.metodo);
       try {
-        await persistirTrazado(res.puntos, sinAjustesDeLineas(calibracion));
+        await persistirTrazado(res.puntos, calNueva);
         toast.success(`${res.detalle} Trazado guardado automáticamente.`);
       } catch {
         setGuardadoStatus('cambios');

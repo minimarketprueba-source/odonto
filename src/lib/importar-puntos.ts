@@ -4,6 +4,7 @@
  * modelo ni su código están en este proyecto y el botón es solo del dueño).
  */
 import { alinearPlantillaASNaMe } from "@/lib/cefalometria-calculos";
+import { completarConPlantillaDeformada } from "@/lib/cefalometria-ajuste";
 import type { PuntosCefalometricosMap } from "@/types/cefalometria";
 
 /** Nombre del punto en la app → nombre en el archivo. */
@@ -19,7 +20,7 @@ export function leerPuntosImportados(
   texto: string,
   anchoImagen: number,
   altoImagen: number
-): { puntos: PuntosCefalometricosMap; dudoso: boolean } {
+): { puntos: PuntosCefalometricosMap; dudoso: boolean; detectados: string[] } {
   let datos: {
     formato?: string;
     ancho?: number;
@@ -55,13 +56,10 @@ export function leerPuntosImportados(
   const { S, N, Me } = propios;
   if (!S || !N || !Me) throw new Error("Al archivo le faltan los puntos S, Na o Me.");
 
-  // El resto se completa con la plantilla, sin mover lo importado.
-  const puntos = alinearPlantillaASNaMe(
-    propios,
-    anchoImagen,
-    altoImagen,
-    { S, N, Me },
-    new Set(Object.keys(propios))
-  );
-  return { puntos, dudoso: Boolean(datos.dudoso) };
+  // El resto sale de la plantilla deformada para pasar por TODOS los puntos
+  // importados; si la cuenta no sale, se alinea solo con S, Na y Me.
+  const puntos =
+    completarConPlantillaDeformada(propios, anchoImagen, altoImagen) ??
+    alinearPlantillaASNaMe(propios, anchoImagen, altoImagen, { S, N, Me }, new Set(Object.keys(propios)));
+  return { puntos, dudoso: Boolean(datos.dudoso), detectados: Object.keys(propios) };
 }

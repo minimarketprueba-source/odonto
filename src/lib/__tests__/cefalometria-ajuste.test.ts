@@ -1,0 +1,76 @@
+import { describe, it, expect } from "vitest";
+import {
+  crearDeformacion,
+  completarConPlantillaDeformada,
+  pegarAlBorde,
+  type ImagenGris,
+} from "@/lib/cefalometria-ajuste";
+import { generarPlantillaWebCeph } from "@/lib/cefalometria-calculos";
+
+describe("deformación de la plantilla", () => {
+  it("pasa exactamente por los puntos de control", () => {
+    const origen = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 0, y: 100 },
+      { x: 100, y: 100 },
+      { x: 50, y: 50 },
+    ];
+    const destino = origen.map((p, i) => ({ x: p.x * 2 + (i === 4 ? 15 : 0), y: p.y + 10 }));
+    const f = crearDeformacion(origen, destino)!;
+    origen.forEach((p, i) => {
+      expect(f(p).x).toBeCloseTo(destino[i].x, 4);
+      expect(f(p).y).toBeCloseTo(destino[i].y, 4);
+    });
+  });
+
+  it("los puntos de la plantilla siguen a los detectados (sin el pico de la rama)", () => {
+    const plantilla = generarPlantillaWebCeph(1000, 800);
+    // La placa está corrida 40 px a la derecha y la rama 25 px más atrás.
+    const detectados: Record<string, { x: number; y: number }> = {};
+    for (const id of ["S", "N", "Me", "Pog", "B", "A", "PNS", "Or", "Po", "Ba"]) {
+      detectados[id] = { x: plantilla[id].x + 40, y: plantilla[id].y };
+    }
+    for (const id of ["Go", "Ar", "Co"]) detectados[id] = { x: plantilla[id].x + 15, y: plantilla[id].y };
+    const r = completarConPlantillaDeformada(detectados, 1000, 800)!;
+    expect(r.S).toEqual(detectados.S);
+    expect(r.Go).toEqual(detectados.Go);
+    // R2 (borde posterior de la rama) acompaña a Go y Ar, no a la plantilla vieja.
+    expect(r.R2.x - plantilla.R2.x).toBeLessThan(30);
+    expect(r.R2.x - plantilla.R2.x).toBeGreaterThan(5);
+    // ANS acompaña al maxilar.
+    expect(r.ANS.x - plantilla.ANS.x).toBeGreaterThan(30);
+  });
+});
+
+describe("pegar las líneas al borde", () => {
+  it("lleva los nodos libres al borde de un disco claro", () => {
+    const ancho = 200;
+    const alto = 200;
+    const datos = new Float32Array(ancho * alto);
+    for (let y = 0; y < alto; y++)
+      for (let x = 0; x < ancho; x++) datos[y * ancho + x] = Math.hypot(x - 100, y - 100) < 60 ? 200 : 40;
+    const g: ImagenGris = { datos, ancho, alto };
+    // Arco de radio 45 (adentro del disco); los extremos están fijos.
+    const nodos = [-60, -30, 0, 30, 60].map((a) => {
+      const r = (a * Math.PI) / 180;
+      return { x: 100 + 45 * Math.cos(r), y: 100 + 45 * Math.sin(r) };
+    });
+    const fijo = [true, false, false, false, true];
+    const r = pegarAlBorde(g, nodos, fijo, { x: 100, y: 100 }, 25);
+    expect(r[0]).toEqual({ x: Math.round(nodos[0].x * 10) / 10, y: Math.round(nodos[0].y * 10) / 10 });
+    for (const i of [1, 2, 3]) {
+      expect(Math.abs(Math.hypot(r[i].x - 100, r[i].y - 100) - 60)).toBeLessThan(3);
+    }
+  });
+
+  it("no se mueve si no hay borde cerca", () => {
+    const g: ImagenGris = { datos: new Float32Array(100 * 100).fill(120), ancho: 100, alto: 100 };
+    const nodos = [
+      { x: 20, y: 50 },
+      { x: 50, y: 50 },
+      { x: 80, y: 50 },
+    ];
+    expect(pegarAlBorde(g, nodos, [true, false, true], { x: 50, y: 90 }, 15)).toEqual(nodos);
+  });
+});
