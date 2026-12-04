@@ -1,8 +1,8 @@
 {
   ".eslintrc.cjs": {
-    "mtime": 1791825787.8083534,
-    "seen": 1795517775.1109998,
-    "ast_hash": "5230560ae59b13ca0c90875c477da06d",
+    "mtime": 1796393237.939886,
+    "seen": 1796421130.0155199,
+    "ast_hash": "6b728356b360a6acf087fd071d791dd1",
     "semantic_hash": ""
   },
   ".lintstagedrc.json": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/api/__tests__/productividad.test.ts": {
-    "mtime": 1791825276.2637794,
-    "seen": 1795517775.1109998,
-    "ast_hash": "8e6fe922a282fe798d166ead46fdaeec",
+    "mtime": 1796393232.2418478,
+    "seen": 1796421130.0155199,
+    "ast_hash": "016e88c77d2e4c94aec1c55d23c935b2",
     "semantic_hash": ""
   },
   "src/api/anulaciones.ts": {
@@ -114,9 +114,9 @@
     "semantic_hash": "be9cf9edf73d98b00ec520307e8d92fe"
   },
   "src/api/citas.ts": {
-    "mtime": 1791826352.641436,
-    "seen": 1795517775.1109998,
-    "ast_hash": "719b675af66d0dae314934928d99828e",
+    "mtime": 1796393231.9571652,
+    "seen": 1796421130.0155199,
+    "ast_hash": "733db53e7671049fddf65fdafd0dfa3a",
     "semantic_hash": ""
   },
   "src/api/evoluciones.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": "e423857b73cd00022a3510358372da4b"
   },
   "src/api/horarios.ts": {
-    "mtime": 1790966628.8466203,
-    "seen": 1795517775.1109998,
-    "ast_hash": "dbdda16b0eee097e1c50451f8f435977",
+    "mtime": 1796393232.019343,
+    "seen": 1796421130.0155199,
+    "ast_hash": "3413d4132c4ffda42824fee32cae8800",
     "semantic_hash": ""
   },
   "src/api/liquidaciones.ts": {
@@ -156,15 +156,15 @@
     "semantic_hash": "fd662b6bb4805b569f61610e92361583"
   },
   "src/api/odontologia.ts": {
-    "mtime": 1791826046.0984943,
-    "seen": 1795517775.1109998,
-    "ast_hash": "fa0e678a933509e23b456b20062f3908",
+    "mtime": 1796393232.0575454,
+    "seen": 1796421130.0155199,
+    "ast_hash": "a6f7b0d06f3ad03d9f5245e3b850c72e",
     "semantic_hash": ""
   },
   "src/api/pacientes.ts": {
-    "mtime": 1790966628.8506906,
-    "seen": 1795517775.1109998,
-    "ast_hash": "6aadada612e4dbdea38d489ddc8f7dba",
+    "mtime": 1796393231.9075427,
+    "seen": 1796421130.0155199,
+    "ast_hash": "b1c4a4e2cb7508c85ef30e6f6de683f9",
     "semantic_hash": ""
   },
   "src/api/perfil.ts": {
@@ -186,9 +186,9 @@
     "semantic_hash": "fc9a2e385fb1398abe7362394e8bdf06"
   },
   "src/api/productividad.ts": {
-    "mtime": 1791826125.3455482,
-    "seen": 1795517775.1109998,
-    "ast_hash": "363edfd080a0e5cf78e32e7dc329dc5d",
+    "mtime": 1796393232.2380104,
+    "seen": 1796421130.0155199,
+    "ast_hash": "9349edd17ed74c5feaf31065960b047a",
     "semantic_hash": ""
   },
   "src/api/recetas.ts": {
@@ -756,10 +756,10 @@
     "semantic_hash": "fcf1955a57df5349b5d0e9744f75921c"
   },
   "src/hooks/use-page-title.ts": {
-    "mtime": 1785761927.9848595,
-    "seen": 1795517775.1109998,
-    "ast_hash": "da45a08c33529c28346bbad875fe9178",
-    "semantic_hash": "da45a08c33529c28346bbad875fe9178"
+    "mtime": 1796396773.6382005,
+    "seen": 1796421130.0155199,
+    "ast_hash": "cfbccb98a2e263e79915020c4a711828",
+    "semantic_hash": ""
   },
   "src/hooks/use-permissions.ts": {
     "mtime": 1785761927.9932387,
@@ -930,9 +930,9 @@
     "semantic_hash": "6c5bea5b6c4249f7156acadc291a5993"
   },
   "src/pages/Dashboard.tsx": {
-    "mtime": 1791826271.5935197,
-    "seen": 1795517775.1109998,
-    "ast_hash": "f8033394376ff5bc20a6db5fe69431c2",
+    "mtime": 1796396773.6382005,
+    "seen": 1796421130.0155199,
+    "ast_hash": "95325989bd97868d3f4456792c2219b2",
     "semantic_hash": ""
   },
   "src/pages/FichaPaciente.tsx": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "src/pages/Mantenimiento.tsx": {
-    "mtime": 1786025862.8650231,
-    "seen": 1795517775.1109998,
-    "ast_hash": "0eb3ac2fc7c2a71598c002c9fac241b3",
+    "mtime": 1796395045.923958,
+    "seen": 1796421130.0155199,
+    "ast_hash": "5841d08959a8ec30aeff2b33cc44f4db",
     "semantic_hash": ""
   },
   "src/pages/Pacientes.tsx": {
@@ -1086,14 +1086,14 @@
     "semantic_hash": "99c533fae41ca46d99af7a797a59ba00"
   },
   "vercel.json": {
-    "mtime": 1795460078.0700488,
-    "seen": 1795517775.1109998,
+    "mtime": 1796421011.5377345,
+    "seen": 1796421130.0155199,
     "ast_hash": "e69ef6ad8b4d3f7cb7cb45f0d29a3f2b",
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1795460078.2047129,
-    "seen": 1795517775.1109998,
+    "mtime": 1796421011.5801325,
+    "seen": 1796421130.0155199,
     "ast_hash": "0ab573c4bd9595528fc67f4b7b4a63c2",
     "semantic_hash": ""
   },
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "src/components/cefalometria/CefalometriaEditor.tsx": {
-    "mtime": 1795462609.4233303,
-    "seen": 1795517775.1109998,
-    "ast_hash": "835109a9660b6df840849be6a03e6544",
+    "mtime": 1796421011.3136163,
+    "seen": 1796421130.0155199,
+    "ast_hash": "ba706d50884569f4c3ed375c606bc6df",
     "semantic_hash": ""
   },
   "src/components/cefalometria/PanelBoltonNance.tsx": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "src/components/cefalometria/__tests__/CefalometriaEditor.test.tsx": {
-    "mtime": 1795462609.4583366,
-    "seen": 1795517775.1109998,
-    "ast_hash": "5e9c4a7dcbd2f96bf1b62d194bf8a369",
+    "mtime": 1796397033.1887178,
+    "seen": 1796421130.0155199,
+    "ast_hash": "c0724e8f989cb37acf50f4984a45e771",
     "semantic_hash": ""
   },
   "src/components/empresas/ModalEditarEmpresa.tsx": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "src/lib/__tests__/cefalometria-calculos.test.ts": {
-    "mtime": 1795437777.5555346,
-    "seen": 1795517775.1109998,
-    "ast_hash": "1f920013586b62d84339cb3a3006eb38",
+    "mtime": 1796397633.9180932,
+    "seen": 1796421130.0155199,
+    "ast_hash": "38fde0c313e50d54f5c7e02844dd66f1",
     "semantic_hash": ""
   },
   "src/lib/__tests__/clinica.test.ts": {
@@ -1284,15 +1284,15 @@
     "semantic_hash": ""
   },
   "src/lib/cefalometria-calculos.ts": {
-    "mtime": 1795438850.861259,
-    "seen": 1795517775.1109998,
-    "ast_hash": "3a52551cb9c638fa562448a6e509d15c",
+    "mtime": 1796397633.5560062,
+    "seen": 1796421130.0155199,
+    "ast_hash": "33236833fa7b45518451418eb754ebe6",
     "semantic_hash": ""
   },
   "src/lib/cefalometria-ia.ts": {
-    "mtime": 1795293594.0891976,
-    "seen": 1795517775.1109998,
-    "ast_hash": "b46820cae6870105863c567d91fd6cab",
+    "mtime": 1796421042.1525083,
+    "seen": 1796421130.0155199,
+    "ast_hash": "5afa69663dafc5a69ff464c32a2fcf7f",
     "semantic_hash": ""
   },
   "src/lib/clinica.ts": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "src/pages/Cefalometria.tsx": {
-    "mtime": 1791572945.3345344,
-    "seen": 1795517775.1109998,
-    "ast_hash": "f8529fa71586314f932c58bd62f424a3",
+    "mtime": 1796408196.3235304,
+    "seen": 1796421130.0155199,
+    "ast_hash": "7357223958b6ecbb7fa1a741b8ed8bdd",
     "semantic_hash": ""
   },
   "src/pages/Empresas.tsx": {
@@ -1356,9 +1356,9 @@
     "semantic_hash": ""
   },
   "src/types/cefalometria.ts": {
-    "mtime": 1795021600.1091647,
-    "seen": 1795517775.1109998,
-    "ast_hash": "a510ed19f7a20ffab573ac8d5c5143a7",
+    "mtime": 1796397032.1564481,
+    "seen": 1796421130.0155199,
+    "ast_hash": "04e673a51439af77c6cdf2f2af19d365",
     "semantic_hash": ""
   },
   "supabase/functions/create-user/index.ts": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795517745.196988,
-    "seen": 1795517775.1109998,
-    "ast_hash": "bf7b318107b956a5bff90b0c65797620",
+    "mtime": 1796421011.684248,
+    "seen": 1796421130.0155199,
+    "ast_hash": "722d751a317e70f1c070e297c78016aa",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1494,8 +1494,8 @@
     "semantic_hash": ""
   },
   "SISTEMA.md": {
-    "mtime": 1795517748.7900605,
-    "seen": 1795517775.1109998,
+    "mtime": 1795517868.1986194,
+    "seen": 1796421130.0155199,
     "ast_hash": "67e9ba43d4ec22c5e2fec63766d2abb7",
     "semantic_hash": ""
   },
@@ -1506,9 +1506,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1790877531.099225,
-    "seen": 1795517775.1109998,
-    "ast_hash": "3d7d449b2e87173bee3232822eeba517",
+    "mtime": 1796408637.3691604,
+    "seen": 1796421130.0155199,
+    "ast_hash": "251de5df5dba10ee9b11e16357b12cb9",
     "semantic_hash": ""
   },
   "docs/referencia/recetario-a5-original.pdf": {
@@ -1707,6 +1707,84 @@
     "mtime": 1786112488.982372,
     "seen": 1795517775.1109998,
     "ast_hash": "a3bcb0a562f2759211e59e4a08aba78b",
+    "semantic_hash": ""
+  },
+  "src/components/mantenimiento/CopiaSeguridad.tsx": {
+    "mtime": 1796395617.3077772,
+    "seen": 1796421130.0155199,
+    "ast_hash": "d83cbe724523626fa716431fcf2724d2",
+    "semantic_hash": ""
+  },
+  "src/lib/__tests__/cefalometria-ajuste.test.ts": {
+    "mtime": 1796412129.188279,
+    "seen": 1796421130.0155199,
+    "ast_hash": "159bc418ccf9dfcf7f3e6e91853ef77a",
+    "semantic_hash": ""
+  },
+  "src/lib/__tests__/cefalometria-ia-privacidad.test.ts": {
+    "mtime": 1796421011.6290612,
+    "seen": 1796421130.0155199,
+    "ast_hash": "99cacf62dd746dee2f3a7394893ee325",
+    "semantic_hash": ""
+  },
+  "src/lib/__tests__/importar-puntos.test.ts": {
+    "mtime": 1796408195.8257992,
+    "seen": 1796421130.0155199,
+    "ast_hash": "03ad4e0c65f5d817c3cd2a1df492dad0",
+    "semantic_hash": ""
+  },
+  "src/lib/__tests__/paginar.test.ts": {
+    "mtime": 1796393231.7481918,
+    "seen": 1796421130.0155199,
+    "ast_hash": "9357d71c8aecfc182a280fe741e30ce9",
+    "semantic_hash": ""
+  },
+  "src/lib/__tests__/respaldo-imagenes.test.ts": {
+    "mtime": 1796395617.1188934,
+    "seen": 1796421130.0155199,
+    "ast_hash": "6e6b8ab76ad38fb8eae92b8a8060875a",
+    "semantic_hash": ""
+  },
+  "src/lib/__tests__/respaldo.test.ts": {
+    "mtime": 1796395266.654857,
+    "seen": 1796421130.0155199,
+    "ast_hash": "ef2d5230f93a181f241134a4c7c71b6d",
+    "semantic_hash": ""
+  },
+  "src/lib/cefalometria-ajuste.ts": {
+    "mtime": 1796412137.056193,
+    "seen": 1796421130.0155199,
+    "ast_hash": "d621639e54a0e147efa5817f52d372d4",
+    "semantic_hash": ""
+  },
+  "src/lib/importar-puntos.ts": {
+    "mtime": 1796410743.5983763,
+    "seen": 1796421130.0155199,
+    "ast_hash": "c9fe2228d369f275e62f734e81f34b54",
+    "semantic_hash": ""
+  },
+  "src/lib/paginar.ts": {
+    "mtime": 1796393231.724212,
+    "seen": 1796421130.0155199,
+    "ast_hash": "140ce541af1c0a45a2575f8fd3ca5ab9",
+    "semantic_hash": ""
+  },
+  "src/lib/respaldo-imagenes.ts": {
+    "mtime": 1796395617.0942917,
+    "seen": 1796421130.0155199,
+    "ast_hash": "8a964d5604ae1d6fcfdd99d12593afe3",
+    "semantic_hash": ""
+  },
+  "src/lib/respaldo.ts": {
+    "mtime": 1796395617.1893165,
+    "seen": 1796421130.0155199,
+    "ast_hash": "e3705bf8b4ee2d64a385c5b5d79f6137",
+    "semantic_hash": ""
+  },
+  "src/lib/zip.ts": {
+    "mtime": 1796395617.1893165,
+    "seen": 1796421130.0155199,
+    "ast_hash": "526cf61044e42206ebcc4e7e8953ad7c",
     "semantic_hash": ""
   },
   "package-lock.json": {

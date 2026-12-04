@@ -6,6 +6,7 @@ import {
   generarPlantillaWebCeph,
   SintesisRicketts,
 } from '@/lib/cefalometria-calculos';
+import { completarConPlantillaDeformada } from '@/lib/cefalometria-ajuste';
 import {
   CalibracionRegla,
   MedicionResultado,
@@ -142,17 +143,20 @@ export function validarYCompletarPuntosIA(
     'Me_b',
   ]);
   const resultado: PuntosCefalometricosMap = { ...alineados, S: s, N: n, Me: me };
+  const validadosIA: PuntosCefalometricosMap = { S: s, N: n, Me: me };
 
   for (const [id, pt] of Object.entries(limpios)) {
     if (id === 'S' || id === 'N' || id === 'Me') continue;
     const ref = alineados[id];
     if (!ref) {
       resultado[id] = pt;
+      validadosIA[id] = pt;
       continue;
     }
     const tol = plantillaRespaldo && idsContornoMedido.has(id) ? tolContornoPx : tolPx;
     if (Math.hypot(pt.x - ref.x, pt.y - ref.y) <= tol) {
       resultado[id] = pt;
+      validadosIA[id] = pt;
     }
   }
 
@@ -162,7 +166,15 @@ export function validarYCompletarPuntosIA(
       const iaPt = resultado[id];
       if (localPt && iaPt && Math.hypot(iaPt.x - localPt.x, iaPt.y - localPt.y) > tolContornoPx) {
         resultado[id] = localPt;
+        validadosIA[id] = localPt;
       }
+    }
+  }
+
+  if (Object.keys(validadosIA).length >= 6) {
+    const deformados = completarConPlantillaDeformada(validadosIA, w, h);
+    if (deformados) {
+      return { ...resultado, ...deformados };
     }
   }
 
@@ -209,7 +221,7 @@ function convertirImagenABase64(img: HTMLImageElement, ladoMax = 1024): string |
 
 export interface ResultadoDeteccionIA {
   puntos: PuntosCefalometricosMap;
-  metodo: 'gemini-vision' | 'vision-local' | 'cephtrace';
+  metodo: 'gemini-vision' | 'vision-local';
   detalle: string;
 }
 
@@ -229,6 +241,7 @@ export async function detectarPuntosConIA(
 ): Promise<ResultadoDeteccionIA> {
   const puntosLocales = detectarPuntosVisionLocal(img, imgW, imgH, esFrontal);
   const apiKey = obtenerGeminiApiKey();
+  let errorGemini: string | null = null;
 
   if (usarGemini && apiKey && img && !esFrontal) {
     const b64 = convertirImagenABase64(img);
@@ -294,9 +307,11 @@ export async function detectarPuntosConIA(
               detalle: 'Puntos localizados con Gemini Vision y validados sobre contornos anatómicos.',
             };
           }
+        } else {
+          errorGemini = `No respondió Gemini (HTTP ${resp.status}); se aplicó el detector anatómico local.`;
         }
       } catch {
-        // Fallback transparente al detector local ante fallo de red o API key
+        errorGemini = 'Error de conexión con Gemini; se aplicó el detector anatómico local.';
       }
     }
   }
@@ -304,9 +319,11 @@ export async function detectarPuntosConIA(
   return {
     puntos: puntosLocales,
     metodo: 'vision-local',
-    detalle: apiKey
-      ? 'Respaldo aplicado con detector anatómico local.'
-      : 'Detección realizada con detector anatómico local (configure su clave Gemini para detección multimodal avanzada).',
+    detalle:
+      errorGemini ??
+      (apiKey
+        ? 'Respaldo aplicado con detector anatómico local.'
+        : 'Detección realizada con detector anatómico local (configure su clave Gemini para detección multimodal avanzada).'),
   };
 }
 

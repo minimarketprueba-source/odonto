@@ -504,13 +504,8 @@ no comercial**. No subir modelo ni código al repo y no abrir el botón a los
 consultorios: solo lo ve el dueño del sistema. ANS y Pm salen mal y no se
 importan. Probado con UNA sola placa; sus contornos no sirven, solo los puntos.
 
-**Autodigitalizar IA** (solo dueño, lateral) pide los puntos a
-`D:\cephtrace-estudio\servidor.py` (`Abrir analisis automatico.bat`) en
-`127.0.0.1:8765`, permitido en la CSP. Si cambia la dirección de la app,
-actualizar `ORIGENES` en ese programa.
-**Decisión del usuario (2026-12-04)**: se queda así, con el programa abierto en su
-computadora. Se descartó pasar el modelo al navegador (~250 MB, reescribir la
-preparación de la imagen, licencia no comercial) y volver al detector viejo.
+**Autodigitalizar IA** (independiente de la PC, disponible para todas las cuentas incluidas la del dueño en Vercel): usa **Gemini Vision API** (si hay clave guardada y la persona acepta enviarla) + el **detector anatómico del navegador** (`detectarContornoAnatomicoEnCanvas` + deformación TPS en `validarYCompletarPuntosIA`) + `ajustarLineasALaPlaca` para pegar perfil y mandíbula en el navegador.
+**Cambio (2026-12-04)**: el usuario pidió que Vercel **no** dependa de esta computadora ni del `.bat` local (`http://127.0.0.1:8765`), por lo que se quitó `analisis-local.ts` y `127.0.0.1:8765` de la CSP, manteniendo únicamente **Importar puntos** como carga manual opcional de un archivo `.json`.
 
 **Ajuste a la placa** (`src/lib/cefalometria-ajuste.ts`, 2026-12-04): con los
 puntos del modelo, (1) la plantilla entera se deforma con thin-plate spline
