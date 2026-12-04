@@ -4,7 +4,9 @@ import {
   calcularZonasMascaraPrivacidad,
   detectarPuntosConIA,
   guardarGeminiApiKey,
+  validarYCompletarPuntosIA,
 } from "@/lib/cefalometria-ia";
+import { alinearPlantillaASNaMe } from "@/lib/cefalometria-calculos";
 
 describe("la radiografía no sale del equipo sin permiso", () => {
   afterEach(() => {
@@ -195,5 +197,44 @@ describe("la radiografía no sale del equipo sin permiso", () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+
+  it("preserva los puntos coherentes de Gemini sin que un detector local desfasado los sobrescriba", () => {
+    const ancho = 1005;
+    const alto = 803;
+    const base = alinearPlantillaASNaMe({}, ancho, alto, {
+      S: { x: 520, y: 240 },
+      N: { x: 780, y: 185 },
+      Me: { x: 770, y: 710 },
+    });
+    const gemini = {
+      S: base.S,
+      N: base.N,
+      Me: base.Me,
+      Po: base.Po,
+      Or: base.Or,
+      A: { x: base.A.x + 25, y: base.A.y },
+      B: { x: base.B.x + 18, y: base.B.y },
+      Pn: { x: base.Pn.x + 30, y: base.Pn.y },
+      UL: { x: base.UL.x + 28, y: base.UL.y },
+      Pog_b: { x: base.Pog_b.x + 26, y: base.Pog_b.y },
+    };
+    // Simulamos un detector local desplazado >12% hacia el aire vacío.
+    const respaldoErroneo = {
+      ...base,
+      N: { x: base.N.x + 120, y: base.N.y + 40 },
+      Me: { x: base.Me.x + 110, y: base.Me.y - 30 },
+      Pn: { x: base.Pn.x + 130, y: base.Pn.y },
+      UL: { x: base.UL.x + 125, y: base.UL.y },
+      Pog_b: { x: base.Pog_b.x + 120, y: base.Pog_b.y },
+    };
+
+    const final = validarYCompletarPuntosIA(gemini, ancho, alto, false, respaldoErroneo);
+
+    expect(final.N).toEqual(gemini.N);
+    expect(final.Me).toEqual(gemini.Me);
+    expect(final.Pn).toEqual(gemini.Pn);
+    expect(final.UL).toEqual(gemini.UL);
+    expect(final.Pog_b).toEqual(gemini.Pog_b);
   });
 });

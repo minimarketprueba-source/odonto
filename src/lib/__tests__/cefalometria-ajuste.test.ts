@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  ajustarLineasALaPlaca,
   crearDeformacion,
   completarConPlantillaDeformada,
   pegarAlBorde,
@@ -109,5 +110,51 @@ describe("el apoyo nasal no se confunde con la piel", () => {
       piel: { tejido: 110, aire: 40 },
     });
     expect(Math.abs(r[2].x - 40)).toBeLessThan(3);
+  });
+});
+
+describe("ajuste de puntos blandos con muestra de piel separada", () => {
+  it("mueve labios y pogonion blando hacia el borde piel-aire cuando no quedan bloqueados como fijos", () => {
+    const ancho = 900;
+    const alto = 800;
+    const bordeX = 700;
+    const datos = new Float32Array(ancho * alto);
+    for (let y = 0; y < alto; y++) {
+      for (let x = 0; x < ancho; x++) {
+        datos[y * ancho + x] = x < bordeX ? 130 : 30;
+      }
+    }
+    const g: ImagenGris = { datos, ancho, alto };
+    const plantilla = generarPlantillaWebCeph(ancho, alto);
+    const puntos = {
+      ...plantilla,
+      S: { x: 420, y: 240 },
+      N: { x: 640, y: 190 },
+      Me: { x: 630, y: 690 },
+      Pn: { x: 702, y: 400 },
+      Sn: { x: 700, y: 465 },
+      UL: { x: 716, y: 500 },
+      Em: { x: 698, y: 525 },
+      LL: { x: 714, y: 550 },
+      B_b: { x: 706, y: 590 },
+      Pog_b: { x: 716, y: 640 },
+      Me_b: { x: 696, y: 705 },
+    };
+
+    const sinLiberar = ajustarLineasALaPlaca(
+      g,
+      puntos,
+      new Set(["S", "N", "Me", "Go", "Ar", "Co", "Po", "Pn", "Sn", "UL", "Em", "LL", "Pog_b"])
+    );
+    const liberandoBlandos = ajustarLineasALaPlaca(
+      g,
+      puntos,
+      new Set(["S", "N", "Me", "Go", "Ar", "Co", "Po"]),
+      new Set(["Pn", "Sn", "UL", "Em", "LL", "Pog_b"])
+    );
+
+    expect(sinLiberar.puntos.UL).toEqual(puntos.UL);
+    expect(Math.abs(liberandoBlandos.puntos.UL.x - bordeX)).toBeLessThan(Math.abs(puntos.UL.x - bordeX));
+    expect(Math.abs(liberandoBlandos.puntos.Pog_b.x - bordeX)).toBeLessThan(Math.abs(puntos.Pog_b.x - bordeX));
   });
 });

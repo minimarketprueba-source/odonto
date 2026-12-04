@@ -1,17 +1,17 @@
 # Graph Report - Odonto  (2026-12-04)
 
 ## Corpus Check
-- 269 files · ~222,347 words
+- 269 files · ~222,919 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 2, .example 1)
 
 ## Summary
-- 2145 nodes · 5899 edges · 118 communities (92 shown, 26 thin omitted)
+- 2145 nodes · 5903 edges · 118 communities (92 shown, 26 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 87 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `adb7c8c9`
+- Built from commit: `c3ef40e6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -62,7 +62,7 @@
 - compilerOptions
 - Reportes.tsx
 - imprimir.ts
-- @supabase/supabase-js
+- input-otp
 - sentry.ts
 - Liquidaciones.tsx
 - skeleton-dashboard.tsx
@@ -97,7 +97,7 @@
 - empresas.ts
 - respaldo-imagenes.test.ts
 - build
-- @radix-ui/react-navigation-menu
+- embla-carousel-react
 - Instalar el sistema para un consultorio nuevo
 - armar-instalacion.mjs
 - @testing-library/react
@@ -107,9 +107,9 @@
 - create-user/index.ts
 - traerTodo
 - base_schema.sql
-- @radix-ui/react-radio-group
-- @radix-ui/react-separator
-- recharts
+- qrcode.react@^4.2.0
+- @radix-ui/react-slider
+- @radix-ui/react-slot
 - combinedOptions
 - cobros.ts
 - esquema_completo.sql
@@ -181,7 +181,7 @@ Nodes (38): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription
 
 ### Community 8 - "cefalometria-calculos.ts"
 Cohesion: 0.04
-Nodes (59): Actualización cefalométrica estilo WebCeph e IA híbrida (2026-11-23), Cefalometría (revisado el 2026-09-30), ACB_OUTLINE_2, ACB_OUTLINE_3, ACB_REF_NA, ACB_REF_S, ACB_REF_SOR, ANALISIS_DE (+51 more)
+Nodes (60): Actualización cefalométrica estilo WebCeph e IA híbrida (2026-11-23), Cefalometría (revisado el 2026-09-30), ACB_OUTLINE_2, ACB_OUTLINE_3, ACB_REF_NA, ACB_REF_S, ACB_REF_SOR, ANALISIS_DE (+52 more)
 
 ### Community 9 - "signos-vitales.ts"
 Cohesion: 0.42
@@ -208,8 +208,8 @@ Cohesion: 0.12
 Nodes (29): lucide-react, react-router-dom, sweetalert2, useEmpresa(), ProtectedRouteProps, SinAcceso(), CasoDetalleView(), AppLayout() (+21 more)
 
 ### Community 15 - "cefalometria-ajuste.ts"
-Cohesion: 0.19
-Nodes (20): Cefalometría: Importar puntos (2026-12-04), ajustarLineasALaPlaca(), completarConPlantillaDeformada(), crearDeformacion(), desenfocar(), ImagenGris, LINEAS_A_PEGAR, LINEAS_DE_PIEL (+12 more)
+Cohesion: 0.22
+Nodes (17): ajustarLineasALaPlaca(), completarConPlantillaDeformada(), crearDeformacion(), desenfocar(), ImagenGris, LINEAS_A_PEGAR, LINEAS_DE_PIEL, mediana() (+9 more)
 
 ### Community 16 - "Mantenimiento.tsx"
 Cohesion: 0.06
@@ -252,8 +252,8 @@ Cohesion: 0.04
 Nodes (79): author, description, devDependencies, autoprefixer@^10.4.20, baseline-browser-mapping@^2.10.0, @commitlint/cli@^18.4.3, @commitlint/config-conventional@^18.4.3, concurrently@^8.2.2 (+71 more)
 
 ### Community 26 - "CefalometriaEditor.tsx"
-Cohesion: 0.12
-Nodes (23): consultarGeminiEnServidor(), CefalometriaEditor(), estudio, Slider(), leerGrises(), alinearPlantillaASNaMe(), calcularSintesisRicketts(), detectarPuntosEnRadiografia() (+15 more)
+Cohesion: 0.14
+Nodes (24): consultarGeminiEnServidor(), llamarGeminiServidor(), CefalometriaEditor(), estudio, Slider(), leerGrises(), calcularSintesisRicketts(), detectarContornoAnatomicoEnCanvas() (+16 more)
 
 ### Community 27 - "ModalEditarEmpresa.tsx"
 Cohesion: 0.20
@@ -281,7 +281,7 @@ Nodes (10): cambiarCorreoPropio(), esColumnaFaltante(), fetchPerfilProfesional()
 
 ### Community 33 - "dependencies"
 Cohesion: 0.02
-Nodes (82): dependencies, class-variance-authority@^0.7.1, cmdk@1.0.4, date-fns@^4.1.0, date-fns-tz@^3.2.0, embla-carousel-react@8.5.1, @emotion/react@^11.14.0, @emotion/styled@^11.14.1 (+74 more)
+Nodes (82): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@1.0.4, date-fns@^4.1.0, date-fns-tz@^3.2.0, @emotion/react@^11.14.0, @emotion/styled@^11.14.1 (+74 more)
 
 ### Community 34 - "Recetas.tsx"
 Cohesion: 0.16
@@ -296,8 +296,8 @@ Cohesion: 0.18
 Nodes (10): arrowParens, bracketSpacing, endOfLine, jsxSingleQuote, plugins, printWidth, semi, singleQuote (+2 more)
 
 ### Community 37 - "cefalometria-ia.ts"
-Cohesion: 0.21
-Nodes (16): llamarGeminiServidor(), detectarContornoAnatomicoEnCanvas(), SintesisRicketts, aplicarMascaraPrivacidadEnCanvas(), calcularZonasMascaraPrivacidad(), convertirImagenABase64(), detectarPuntosConIA(), detectarPuntosVisionLocal() (+8 more)
+Cohesion: 0.15
+Nodes (17): Cefalometría: Importar puntos (2026-12-04), alinearPlantillaASNaMe(), SintesisRicketts, aplicarMascaraPrivacidadEnCanvas(), calcularZonasMascaraPrivacidad(), convertirImagenABase64(), guardarGeminiApiKey(), mapearRespuestaPuntosGemini() (+9 more)
 
 ### Community 38 - "icono-desde-logo.ts"
 Cohesion: 0.20
@@ -331,9 +331,9 @@ Nodes (17): fechaHoyISO(), fechaLocalISO(), useDeletePresupuesto(), useOdontoPre
 Cohesion: 0.12
 Nodes (27): Convenciones, FILAS_NANCE, getEmpresa(), lineaContacto(), DatosComprobantePagos, DatosImpresionPeriodontograma, DatosImpresionPresupuesto, DatosImpresionProductividad (+19 more)
 
-### Community 46 - "@supabase/supabase-js"
+### Community 46 - "input-otp"
 Cohesion: 0.06
-Nodes (18): clsx@^2.1.1, grapify@^1.0.7, pg@^8.22.0, @radix-ui/react-dropdown-menu@2.1.4, @radix-ui/react-menubar@1.1.4, @radix-ui/react-popover@1.1.4, @radix-ui/react-switch@1.1.2, react-helmet-async@^2.0.5 (+10 more)
+Nodes (18): @hookform/resolvers@^3.10.0, input-otp@1.4.1, @radix-ui/react-accordion@1.2.2, @radix-ui/react-menubar@1.1.4, @radix-ui/react-toast@1.2.4, @radix-ui/react-toggle@1.1.1, react-dom@^18, react-resizable-panels@^2.1.7 (+10 more)
 
 ### Community 47 - "sentry.ts"
 Cohesion: 0.14

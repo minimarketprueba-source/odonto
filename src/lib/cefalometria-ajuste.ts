@@ -332,7 +332,8 @@ const LINEAS_A_PEGAR: Record<string, (p: PuntosCefalometricosMap) => CoordenadaP
 export function ajustarLineasALaPlaca(
   g: ImagenGris,
   puntos: PuntosCefalometricosMap,
-  idsFijos: Set<string>
+  idsFijos: Set<string>,
+  idsMuestraPiel?: Set<string>
 ): { contornos: Record<string, CoordenadaPunto[]>; puntos: PuntosCefalometricosMap } {
   const suave = desenfocar(g, 2);
   const alcance = Math.max(8, Math.round(Math.hypot(g.ancho, g.alto) * 0.025));
@@ -345,6 +346,7 @@ export function ajustarLineasALaPlaca(
   const fijos = Object.keys(puntos).filter((id) => idsFijos.has(id) || enCuantas(id) > 1);
   const idDelNodo = (p: CoordenadaPunto) => Object.keys(puntos).find((id) => sobre(p, puntos[id]));
 
+  const muestraPiel = idsMuestraPiel ?? idsFijos;
   const tonos = medirTonosDePiel(
     suave,
     contornosBase
@@ -352,7 +354,7 @@ export function ajustarLineasALaPlaca(
       .map((c) => ({
         nodos: c.nodos ?? [],
         interior: LINEAS_A_PEGAR[c.id](puntos)!,
-        deteccion: (c.nodos ?? []).map((p) => [...idsFijos].some((id) => sobre(p, puntos[id]))),
+        deteccion: (c.nodos ?? []).map((p) => [...muestraPiel].some((id) => sobre(p, puntos[id]))),
       }))
   );
 

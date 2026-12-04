@@ -110,65 +110,20 @@ export function validarYCompletarPuntosIA(
     return plantillaBase;
   }
 
-  // Proyectar plantilla WebCeph al triángulo anatómico (S, N, Me) detectado y conservar contorno medido localmente como respaldo
+  // Proyectar plantilla WebCeph al triángulo anatómico (S, N, Me) detectado por IA,
+  // tolerando morfologías extremas (Clase II/III, dolico/braquifacial) sin dejar
+  // que el detector local básico sobreescriba las coordenadas de Gemini.
   const baseAlineada = alinearPlantillaASNaMe({}, w, h, { S: s, N: n, Me: me });
-  const alineados: PuntosCefalometricosMap = {
-    ...baseAlineada,
-    ...(plantillaRespaldo || {}),
-  };
-  const tolPx = Math.min(w, h) * 0.14;
-  const tolContornoPx = Math.min(w, h) * 0.06;
-  const idsContornoMedido = new Set([
-    'SOr',
-    'N',
-    'Po',
-    'ANS',
-    'A',
-    'U1I',
-    'L1I',
-    'B',
-    'PM',
-    'Pog',
-    'Gn',
-    'Me',
-    'G_b',
-    'Na_b',
-    'Pn',
-    'Sn',
-    'A_b',
-    'UL',
-    'Em',
-    'LL',
-    'B_b',
-    'Pog_b',
-    'Me_b',
-  ]);
-  const resultado: PuntosCefalometricosMap = { ...alineados, S: s, N: n, Me: me };
+  const tolPx = Math.min(w, h) * 0.22;
+  const resultado: PuntosCefalometricosMap = { ...baseAlineada, S: s, N: n, Me: me };
   const validadosIA: PuntosCefalometricosMap = { S: s, N: n, Me: me };
 
   for (const [id, pt] of Object.entries(limpios)) {
     if (id === 'S' || id === 'N' || id === 'Me') continue;
-    const ref = alineados[id];
-    if (!ref) {
+    const ref = baseAlineada[id];
+    if (!ref || Math.hypot(pt.x - ref.x, pt.y - ref.y) <= tolPx) {
       resultado[id] = pt;
       validadosIA[id] = pt;
-      continue;
-    }
-    const tol = plantillaRespaldo && idsContornoMedido.has(id) ? tolContornoPx : tolPx;
-    if (Math.hypot(pt.x - ref.x, pt.y - ref.y) <= tol) {
-      resultado[id] = pt;
-      validadosIA[id] = pt;
-    }
-  }
-
-  if (plantillaRespaldo) {
-    for (const id of ['N', 'Me'] as const) {
-      const localPt = plantillaRespaldo[id];
-      const iaPt = resultado[id];
-      if (localPt && iaPt && Math.hypot(iaPt.x - localPt.x, iaPt.y - localPt.y) > tolContornoPx) {
-        resultado[id] = localPt;
-        validadosIA[id] = localPt;
-      }
     }
   }
 
@@ -312,10 +267,14 @@ export async function detectarPuntosConIA(
     if (b64) {
       const prompt = [
         'Actúa como especialista en ortodoncia y radiología cefalométrica.',
-        'Localiza los hitos anatómicos en esta telerradiografía lateral de cráneo.',
-        'Devuelve ÚNICAMENTE un objeto JSON válido donde cada clave sea el ID del hito y el valor sea {"x": numero_0_a_1000, "y": numero_0_a_1000} en coordenadas normalizadas (0=izquierda/arriba, 1000=derecha/abajo).',
-        'Claves requeridas: S, N, SOr, Po, Or, Pt, Ba, ANS, PNS, A, B, PM, Pog, Gn, Me, Go, Ar, Co, R1, R2, R3, R4, U1I, U1A, L1I, L1A, U6C, U6D, L6C, L6D, G_b, Na_b, Pn, Sn, A_b, UL, Em, LL, B_b, Pog_b, Me_b.',
-        'Ignora las franjas negras de privacidad en el borde superior y las esquinas inferiores.',
+        'Localiza con precisión milimétrica los hitos anatómicos en esta telerradiografía lateral de cráneo.',
+        'Sistema de coordenadas obligatorio: devuelve {"ID": {"x": numero_0_a_1000, "y": numero_0_a_1000}}, donde "x" es horizontal (0=borde izquierdo, 1000=borde derecho) e "y" es vertical (0=borde superior, 1000=borde inferior). NO uses formato [y, x].',
+        'Definiciones anatómicas exactas:',
+        'S: centro geométrico de la silla turca; N: nasion óseo en sutura frontonasal; Po: borde superior del meato auditivo externo / anillo metálico de oliva auricular; Or: punto más inferior del reborde orbitario; Ba: basion en borde anterior del foramen magnum;',
+        'ANS: espina nasal anterior; PNS: espina nasal posterior; A: punto más profundo de concavidad anterior maxilar; B: punto más profundo de concavidad anterior mandibular; Pog: punto más anterior de sínfisis; Gn: punto más anteroinferior del mentón óseo; Me: punto más inferior de sínfisis mandibular; Go: gonion en ángulo mandibular; Ar: articular; Co: condilion en cima del cóndilo;',
+        'U1I/U1A: borde incisal y ápice del incisivo superior; L1I/L1A: borde incisal y ápice del incisivo inferior; U6C/L6C: cúspide oclusal mesial de primeros molares superior e inferior;',
+        'Perfil blando (sobre el borde externo real entre piel y aire oscuro, nunca sobre hueso ni en el aire vacío): G_b (glabela blanda), Na_b (nasion blando), Pn (punta de la nariz), Sn (subnasal), UL (borde más anterior del labio superior), Em (estomion entre ambos labios), LL (borde más anterior del labio inferior), B_b (surco labiomentoniano), Pog_b (pogonion blando), Me_b (menton blando inferior).',
+        'Devuelve ÚNICAMENTE un objeto JSON válido con esas claves. Ignora los rectángulos negros de privacidad en el borde superior y las esquinas inferiores.',
       ].join(' ');
 
       const resServidor = await llamarGeminiServidor({
@@ -407,7 +366,7 @@ export async function detectarPuntosConIA(
       errorGemini ??
       (apiKey
         ? 'Respaldo aplicado con detector anatómico local.'
-        : 'Detección realizada con detector anatómico local (configure su clave Gemini para detección multimodal avanzada).'),
+        : 'Sin clave Gemini configurada: se usó el detector local básico (cargá la clave en Empresas → Claves de API del sistema).'),
   };
 }
 

@@ -680,12 +680,18 @@ export function CefalometriaEditor({
   /** Puntos y calibración con las líneas del perfil y la mandíbula pegadas a la placa. */
   const pegarLineasALaPlaca = (
     nuevos: PuntosCefalometricosMap,
-    detectados: string[]
+    detectados: string[],
+    muestraPiel?: string[]
   ): { puntos: PuntosCefalometricosMap; calibracion: CalibracionRegla } => {
     const limpia = sinAjustesDeLineas(calibracion);
     const gris = imgRef.current ? leerGrises(imgRef.current) : null;
     if (!gris) return { puntos: nuevos, calibracion: limpia };
-    const ajuste = ajustarLineasALaPlaca(gris, nuevos, new Set(detectados));
+    const ajuste = ajustarLineasALaPlaca(
+      gris,
+      nuevos,
+      new Set(detectados),
+      muestraPiel ? new Set(muestraPiel) : undefined
+    );
     return { puntos: ajuste.puntos, calibracion: { ...limpia, contornos: ajuste.contornos } };
   };
 
@@ -849,9 +855,15 @@ export function CefalometriaEditor({
       toast.warning('Cargue primero una radiografía para digitalizar.');
       return;
     }
+    // Re-consultar Supabase por si el dueño cargó la clave en otra pestaña.
+    const disponibleServidor = geminiEnServidor || (await consultarGeminiEnServidor());
+    if (disponibleServidor && !geminiEnServidor) {
+      setGeminiEnServidor(true);
+    }
+
     // Antes de que la placa salga del equipo hay que preguntar.
     let usarGemini = false;
-    if (!esFrontal && (geminiEnServidor || obtenerGeminiApiKey())) {
+    if (!esFrontal && (disponibleServidor || obtenerGeminiApiKey())) {
       const respuesta = await showSwal({
         icon: 'warning',
         title: '¿Enviar la radiografía a Google?',
@@ -880,21 +892,11 @@ export function CefalometriaEditor({
         usarGemini
       );
       const finales = !esFrontal
-        ? pegarLineasALaPlaca(res.puntos, [
-            'S',
-            'N',
-            'Me',
-            'Go',
-            'Ar',
-            'Co',
-            'Po',
-            'Pn',
-            'Sn',
-            'UL',
-            'Em',
-            'LL',
-            'Pog_b',
-          ])
+        ? pegarLineasALaPlaca(
+            res.puntos,
+            ['S', 'N', 'Me', 'Go', 'Ar', 'Co', 'Po'],
+            ['Pn', 'Sn', 'UL', 'Em', 'LL', 'Pog_b']
+          )
         : { puntos: res.puntos, calibracion: sinAjustesDeLineas(calibracion) };
       setHistorialPuntos([]);
       setPuntosAjustadosManual(new Set());
@@ -904,7 +906,11 @@ export function CefalometriaEditor({
       setMetodoDeteccionIA(res.metodo);
       try {
         await persistirTrazado(finales.puntos, finales.calibracion);
-        toast.success(`${res.detalle} Trazado guardado automáticamente.`);
+        if (res.metodo === 'vision-local') {
+          toast.warning(`${res.detalle} Trazado guardado.`);
+        } else {
+          toast.success(`${res.detalle} Trazado guardado automáticamente.`);
+        }
       } catch {
         setGuardadoStatus('cambios');
         toast.warning(`${res.detalle} No se pudo guardar automáticamente; presione Guardar Trazado.`);
