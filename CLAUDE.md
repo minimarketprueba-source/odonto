@@ -504,6 +504,11 @@ no comercial**. No subir modelo ni código al repo y no abrir el botón a los
 consultorios: solo lo ve el dueño del sistema. ANS y Pm salen mal y no se
 importan. Probado con UNA sola placa; sus contornos no sirven, solo los puntos.
 
+**Autodigitalizar IA** (solo dueño, lateral) pide los puntos a
+`D:\cephtrace-estudio\servidor.py` (`Abrir analisis automatico.bat`) en
+`127.0.0.1:8765`, permitido en la CSP. Si cambia la dirección de la app,
+actualizar `ORIGENES` en ese programa.
+
 ## Los logos
 
 | Archivo | Para qué | Dónde se usa |

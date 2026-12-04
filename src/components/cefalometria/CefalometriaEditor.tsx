@@ -26,6 +26,7 @@ import {
   obtenerGeminiApiKey,
 } from '@/lib/cefalometria-ia';
 import { leerPuntosImportados } from '@/lib/importar-puntos';
+import { pedirAnalisisLocal } from '@/lib/analisis-local';
 import {
   EstudioCefalometrico,
   PuntosCefalometricosMap,
@@ -229,7 +230,7 @@ export function CefalometriaEditor({
   const [panelDerechoAbierto, setPanelDerechoAbierto] = useState(true);
   const [guardadoStatus, setGuardadoStatus] = useState<'guardado' | 'guardando' | 'cambios'>('guardado');
   const [procesandoIA, setProcesandoIA] = useState(false);
-  const [metodoDeteccionIA, setMetodoDeteccionIA] = useState<'gemini-vision' | 'vision-local' | null>(null);
+  const [metodoDeteccionIA, setMetodoDeteccionIA] = useState<'gemini-vision' | 'vision-local' | 'cephtrace' | null>(null);
   const [mostrarConfigIA, setMostrarConfigIA] = useState(false);
   const [geminiKeyInput, setGeminiKeyInput] = useState<string>(() => obtenerGeminiApiKey());
   const [informeIA, setInformeIA] = useState<string>(estudio.notas || '');
@@ -823,9 +824,11 @@ export function CefalometriaEditor({
       toast.warning('Cargue primero una radiografía para digitalizar.');
       return;
     }
+    // El dueño usa el programa de análisis de su computadora; nada sale del equipo.
+    const usarProgramaLocal = permiteImportarPuntos && !esFrontal;
     // Antes de que la placa salga del equipo hay que preguntar.
     let usarGemini = false;
-    if (!esFrontal && obtenerGeminiApiKey()) {
+    if (!usarProgramaLocal && !esFrontal && obtenerGeminiApiKey()) {
       const respuesta = await showSwal({
         icon: 'warning',
         title: '¿Enviar la radiografía a Google?',
@@ -846,7 +849,30 @@ export function CefalometriaEditor({
       setModoCalibracion(false);
       setModoMoverVista(false);
       setMostrarContornos(true);
-      const res = await detectarPuntosConIA(
+      let res: Awaited<ReturnType<typeof detectarPuntosConIA>> | null = null;
+      if (usarProgramaLocal && imgRef.current) {
+        const texto = await pedirAnalisisLocal(imgRef.current);
+        if (texto) {
+          const { naturalWidth, naturalHeight } = imgRef.current;
+          const { puntos: delModelo, dudoso } = leerPuntosImportados(texto, naturalWidth, naturalHeight);
+          res = {
+            puntos: delModelo,
+            metodo: 'cephtrace',
+            detalle: `${dudoso ? 'El análisis fue dudoso: revise cada punto. ' : ''}Puntos de CephTrace (solo uso académico).`,
+          };
+        } else {
+          const { isConfirmed } = await showSwal({
+            icon: 'warning',
+            title: 'El programa de análisis no responde',
+            text: 'Ábralo con «Abrir analisis automatico» en su computadora y vuelva a intentar. El detector básico es mucho menos preciso.',
+            showCancelButton: true,
+            confirmButtonText: 'Usar detector básico',
+            cancelButtonText: 'Cancelar',
+          });
+          if (!isConfirmed) return;
+        }
+      }
+      res ??= await detectarPuntosConIA(
         imgRef.current,
         imgDimensions.width,
         imgDimensions.height,
@@ -2130,7 +2156,7 @@ export function CefalometriaEditor({
                           variant="outline"
                           className="text-[10px] border-fuchsia-500/40 text-fuchsia-200 bg-fuchsia-950/40"
                         >
-                          {metodoDeteccionIA === 'gemini-vision' ? 'Gemini Vision' : 'Visión Local'}
+                          {metodoDeteccionIA === 'gemini-vision' ? 'Gemini Vision' : metodoDeteccionIA === 'cephtrace' ? 'CephTrace' : 'Visión Local'}
                         </Badge>
                       )}
                     </div>

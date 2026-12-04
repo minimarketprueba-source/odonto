@@ -209,7 +209,7 @@ function convertirImagenABase64(img: HTMLImageElement, ladoMax = 1024): string |
 
 export interface ResultadoDeteccionIA {
   puntos: PuntosCefalometricosMap;
-  metodo: 'gemini-vision' | 'vision-local';
+  metodo: 'gemini-vision' | 'vision-local' | 'cephtrace';
   detalle: string;
 }
 
