@@ -1,3 +1,4 @@
+import { llamarGeminiServidor } from '@/api/claves-api';
 import {
   alinearPlantillaASNaMe,
   calcularBolton,
@@ -225,10 +226,33 @@ export interface ResultadoDeteccionIA {
   detalle: string;
 }
 
+function mapearRespuestaPuntosGemini(
+  texto: string,
+  img: HTMLImageElement,
+  imgW: number,
+  imgH: number,
+  puntosLocales: PuntosCefalometricosMap
+): PuntosCefalometricosMap {
+  const parsed = JSON.parse(texto) as Record<string, { x?: number; y?: number }>;
+  const pxMap: PuntosCefalometricosMap = {};
+  const naturalW = img.naturalWidth || imgW;
+  const naturalH = img.naturalHeight || imgH;
+  for (const [id, coord] of Object.entries(parsed)) {
+    if (coord && typeof coord.x === 'number' && typeof coord.y === 'number') {
+      pxMap[id] = {
+        x: (coord.x / 1000) * naturalW,
+        y: (coord.y / 1000) * naturalH,
+      };
+    }
+  }
+  return validarYCompletarPuntosIA(pxMap, naturalW, naturalH, false, puntosLocales);
+}
+
 /**
  * Motor híbrido de autodigitalización cefalométrica:
- * 1) Si hay API Key de Gemini configurada Y se autorizó enviar la placa (`usarGemini`), solicita coordenadas normalizadas a Gemini 2.5 Flash Vision
- *    y las valida fisiológicamente con `validarYCompletarPuntosIA`.
+ * 1) Si se autorizó enviar la placa (`usarGemini`), solicita coordenadas normalizadas a Gemini 2.5 Flash Vision
+ *    primero a través del servidor (`gemini-proxy` en Supabase, con clave compartida) y, si no está disponible,
+ *    con la clave local del navegador si existiera. Valida los puntos con `validarYCompletarPuntosIA`.
  * 2) Si no hay API key, está sin conexión o la placa bloquea lectura Canvas, aplica el detector local WebCeph.
  */
 export async function detectarPuntosConIA(
@@ -243,75 +267,94 @@ export async function detectarPuntosConIA(
   const apiKey = obtenerGeminiApiKey();
   let errorGemini: string | null = null;
 
-  if (usarGemini && apiKey && img && !esFrontal) {
+  if (usarGemini && img && !esFrontal) {
     const b64 = convertirImagenABase64(img);
     if (b64) {
-      try {
-        const prompt = [
-          'Actúa como especialista en ortodoncia y radiología cefalométrica.',
-          'Localiza los hitos anatómicos en esta telerradiografía lateral de cráneo.',
-          'Devuelve ÚNICAMENTE un objeto JSON válido donde cada clave sea el ID del hito y el valor sea {"x": numero_0_a_1000, "y": numero_0_a_1000} en coordenadas normalizadas (0=izquierda/arriba, 1000=derecha/abajo).',
-          'Claves requeridas: S, N, SOr, Po, Or, Pt, Ba, ANS, PNS, A, B, PM, Pog, Gn, Me, Go, Ar, Co, R1, R2, R3, R4, U1I, U1A, L1I, L1A, U6C, U6D, L6C, L6D, G_b, Na_b, Pn, Sn, A_b, UL, Em, LL, B_b, Pog_b, Me_b.',
-        ].join(' ');
+      const prompt = [
+        'Actúa como especialista en ortodoncia y radiología cefalométrica.',
+        'Localiza los hitos anatómicos en esta telerradiografía lateral de cráneo.',
+        'Devuelve ÚNICAMENTE un objeto JSON válido donde cada clave sea el ID del hito y el valor sea {"x": numero_0_a_1000, "y": numero_0_a_1000} en coordenadas normalizadas (0=izquierda/arriba, 1000=derecha/abajo).',
+        'Claves requeridas: S, N, SOr, Po, Or, Pt, Ba, ANS, PNS, A, B, PM, Pog, Gn, Me, Go, Ar, Co, R1, R2, R3, R4, U1I, U1A, L1I, L1A, U6C, U6D, L6C, L6D, G_b, Na_b, Pn, Sn, A_b, UL, Em, LL, B_b, Pog_b, Me_b.',
+      ].join(' ');
 
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-            apiKey
-          )}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    { text: prompt },
-                    { inline_data: { mime_type: 'image/jpeg', data: b64 } },
-                  ],
-                },
-              ],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.1,
-              },
-            }),
-          }
-        );
+      const resServidor = await llamarGeminiServidor({
+        accion: 'cefalometria_puntos',
+        prompt,
+        imagenBase64: b64,
+      });
 
-        if (resp.ok) {
-          const json = await resp.json();
-          const texto: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (texto) {
-            const parsed = JSON.parse(texto) as Record<string, { x?: number; y?: number }>;
-            const pxMap: PuntosCefalometricosMap = {};
-            const naturalW = img.naturalWidth || imgW;
-            const naturalH = img.naturalHeight || imgH;
-            for (const [id, coord] of Object.entries(parsed)) {
-              if (coord && typeof coord.x === 'number' && typeof coord.y === 'number') {
-                pxMap[id] = {
-                  x: (coord.x / 1000) * naturalW,
-                  y: (coord.y / 1000) * naturalH,
-                };
-              }
-            }
-            const validados = validarYCompletarPuntosIA(
-              pxMap,
-              naturalW,
-              naturalH,
-              false,
-              puntosLocales
-            );
-            return {
-              puntos: validados,
-              metodo: 'gemini-vision',
-              detalle: 'Puntos localizados con Gemini Vision y validados sobre contornos anatómicos.',
-            };
-          }
-        } else {
-          errorGemini = `No respondió Gemini (HTTP ${resp.status}); se aplicó el detector anatómico local.`;
+      if (resServidor.ok) {
+        try {
+          const validados = mapearRespuestaPuntosGemini(
+            resServidor.texto,
+            img,
+            imgW,
+            imgH,
+            puntosLocales
+          );
+          return {
+            puntos: validados,
+            metodo: 'gemini-vision',
+            detalle:
+              'Puntos localizados con Gemini Vision (servidor) y validados sobre contornos anatómicos.',
+          };
+        } catch {
+          errorGemini =
+            'Gemini en el servidor devolvió un formato inesperado; se aplicó el detector anatómico local.';
         }
-      } catch {
-        errorGemini = 'Error de conexión con Gemini; se aplicó el detector anatómico local.';
+      } else if (resServidor.motivo === 'error_http' || resServidor.motivo === 'error_red') {
+        errorGemini = `${resServidor.detalle || 'No respondió Gemini en el servidor.'} Se aplicó el detector anatómico local.`;
+      }
+
+      if (apiKey) {
+        try {
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+              apiKey
+            )}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [
+                      { text: prompt },
+                      { inline_data: { mime_type: 'image/jpeg', data: b64 } },
+                    ],
+                  },
+                ],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  temperature: 0.1,
+                },
+              }),
+            }
+          );
+
+          if (resp.ok) {
+            const json = await resp.json();
+            const texto: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (texto) {
+              const validados = mapearRespuestaPuntosGemini(
+                texto,
+                img,
+                imgW,
+                imgH,
+                puntosLocales
+              );
+              return {
+                puntos: validados,
+                metodo: 'gemini-vision',
+                detalle: 'Puntos localizados con Gemini Vision y validados sobre contornos anatómicos.',
+              };
+            }
+          } else {
+            errorGemini = `No respondió Gemini (HTTP ${resp.status}); se aplicó el detector anatómico local.`;
+          }
+        } catch {
+          errorGemini = 'Error de conexión con Gemini; se aplicó el detector anatómico local.';
+        }
       }
     }
   }
@@ -454,23 +497,35 @@ export async function generarInformeClinicoIA(
   const informeBase = generarInformeClinicoExpertoLocal(mediciones, sintesis, calibracion);
   const apiKey = obtenerGeminiApiKey();
 
-  if (!apiKey || mediciones.length === 0) {
+  if (mediciones.length === 0) {
+    return { texto: informeBase, metodo: 'experto-local' };
+  }
+
+  const resumenDatos = mediciones
+    .map((m) => `${m.analisis || 'Ricketts'} | ${m.sigla}: ${m.valor}${m.unidad} (Norma ${m.norma}) -> ${m.interpretacion || ''}`)
+    .join('\n');
+
+  const prompt = [
+    `Eres un ortodoncista especialista redactando un informe cefalométrico clínico conciso para una historia clínica. No incluyas nombres ni datos personales.`,
+    'Usa exclusivamente los valores numéricos provistos (no inventes mediciones que no estén en la lista).',
+    'Organiza el texto en español claro con las secciones: BIOTIPO Y PATRÓN ESQUELÉTICO, DIAGNÓSTICO DENTO-ALVEOLAR, PERFIL ESTÉTICO Y PLAN DE TRATAMIENTO ORIENTATIVO.',
+    `\nSíntesis VERT: ${sintesis.biotipo} (VERT ${sintesis.vert ?? '—'}), ${sintesis.claseEsqueletica}`,
+    `\nMediciones calculadas:\n${resumenDatos}`,
+  ].join('\n');
+
+  const resServidor = await llamarGeminiServidor({
+    accion: 'cefalometria_informe',
+    prompt,
+  });
+  if (resServidor.ok && resServidor.texto.trim().length > 40) {
+    return { texto: resServidor.texto.trim(), metodo: 'gemini' };
+  }
+
+  if (!apiKey) {
     return { texto: informeBase, metodo: 'experto-local' };
   }
 
   try {
-    const resumenDatos = mediciones
-      .map((m) => `${m.analisis || 'Ricketts'} | ${m.sigla}: ${m.valor}${m.unidad} (Norma ${m.norma}) -> ${m.interpretacion || ''}`)
-      .join('\n');
-
-    const prompt = [
-      `Eres un ortodoncista especialista redactando un informe cefalométrico clínico conciso para una historia clínica. No incluyas nombres ni datos personales.`,
-      'Usa exclusivamente los valores numéricos provistos (no inventes mediciones que no estén en la lista).',
-      'Organiza el texto en español claro con las secciones: BIOTIPO Y PATRÓN ESQUELÉTICO, DIAGNÓSTICO DENTO-ALVEOLAR, PERFIL ESTÉTICO Y PLAN DE TRATAMIENTO ORIENTATIVO.',
-      `\nSíntesis VERT: ${sintesis.biotipo} (VERT ${sintesis.vert ?? '—'}), ${sintesis.claseEsqueletica}`,
-      `\nMediciones calculadas:\n${resumenDatos}`,
-    ].join('\n');
-
     const resp = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
         apiKey

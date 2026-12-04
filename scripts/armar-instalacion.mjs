@@ -52,6 +52,8 @@ const ORDEN = [
   'dueno_ingreso_unico.sql',
   // Corrige la anterior: al entrar, el dueño queda como admin permanente.
   'dueno_ingreso_permanente.sql',
+  // Claves de API centralizadas (tabla cerrada + RPCs seguros + gemini-proxy).
+  'claves_api_sistema.sql',
 ];
 
 // Datos de Mova Dent: sus precios y su nombre. Un consultorio nuevo arranca

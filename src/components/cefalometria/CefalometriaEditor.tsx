@@ -70,6 +70,7 @@ import {
   Minimize2,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { consultarGeminiEnServidor } from '@/api/claves-api';
 import { esRutaDeposito, useUrlImagenCefalometria } from '@/api/cefalometria';
 import { imprimirInformeCefalometrico } from '@/lib/imprimir';
 import { showSwal } from '@/components/ui/swal';
@@ -232,9 +233,20 @@ export function CefalometriaEditor({
   const [procesandoIA, setProcesandoIA] = useState(false);
   const [metodoDeteccionIA, setMetodoDeteccionIA] = useState<'gemini-vision' | 'vision-local' | null>(null);
   const [mostrarConfigIA, setMostrarConfigIA] = useState(false);
+  const [geminiEnServidor, setGeminiEnServidor] = useState(false);
   const [geminiKeyInput, setGeminiKeyInput] = useState<string>(() => obtenerGeminiApiKey());
   const [informeIA, setInformeIA] = useState<string>(estudio.notas || '');
   const [generandoInformeIA, setGenerandoInformeIA] = useState(false);
+
+  useEffect(() => {
+    let activo = true;
+    consultarGeminiEnServidor().then((disponible) => {
+      if (activo) setGeminiEnServidor(disponible);
+    });
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   // Dimensiones de la imagen
   const [imgDimensions, setImgDimensions] = useState<{ width: number; height: number }>({
@@ -839,7 +851,7 @@ export function CefalometriaEditor({
     }
     // Antes de que la placa salga del equipo hay que preguntar.
     let usarGemini = false;
-    if (!esFrontal && obtenerGeminiApiKey()) {
+    if (!esFrontal && (geminiEnServidor || obtenerGeminiApiKey())) {
       const respuesta = await showSwal({
         icon: 'warning',
         title: '¿Enviar la radiografía a Google?',
@@ -2179,13 +2191,22 @@ export function CefalometriaEditor({
                       )}
                       Autodigitalizar con IA
                     </Button>
+                    {geminiEnServidor && (
+                      <p className="text-[10px] text-emerald-300/90">
+                        Clave compartida activa (Supabase)
+                      </p>
+                    )}
                     <button
                       type="button"
                       onClick={() => setMostrarConfigIA((v) => !v)}
                       className="text-[10px] text-slate-400 hover:text-fuchsia-200 flex items-center gap-1"
                     >
                       <KeyRound className="w-3 h-3" />
-                      {mostrarConfigIA ? 'Ocultar clave Gemini Vision' : 'Configurar clave Gemini Vision (opcional)'}
+                      {mostrarConfigIA
+                        ? 'Ocultar clave local'
+                        : geminiEnServidor
+                          ? 'Clave local de respaldo (opcional)'
+                          : 'Configurar clave Gemini local (opcional)'}
                     </button>
                     {mostrarConfigIA && (
                       <div className="space-y-1.5 pt-1 border-t border-slate-700/60">

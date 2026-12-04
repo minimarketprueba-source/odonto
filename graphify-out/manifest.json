@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "scripts/armar-instalacion.mjs": {
-    "mtime": 1791999768.1046073,
-    "seen": 1795517775.1109998,
-    "ast_hash": "26f105a7568d74c9ccd66bc07adf2083",
+    "mtime": 1796421636.7889316,
+    "seen": 1796421812.236971,
+    "ast_hash": "be761e51a2e76d1130995d2f725cb135",
     "semantic_hash": ""
   },
   "scripts/extract-dental-atlas.py": {
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "src/components/cefalometria/CefalometriaEditor.tsx": {
-    "mtime": 1796421011.3136163,
-    "seen": 1796421130.0155199,
-    "ast_hash": "ba706d50884569f4c3ed375c606bc6df",
+    "mtime": 1796421729.4908736,
+    "seen": 1796421812.236971,
+    "ast_hash": "e415c4a600d19f74e66d54c9addf7153",
     "semantic_hash": ""
   },
   "src/components/cefalometria/PanelBoltonNance.tsx": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "src/lib/cefalometria-ia.ts": {
-    "mtime": 1796421042.1525083,
-    "seen": 1796421130.0155199,
-    "ast_hash": "5afa69663dafc5a69ff464c32a2fcf7f",
+    "mtime": 1796421708.4569561,
+    "seen": 1796421812.236971,
+    "ast_hash": "d50e9a5b7f434b93769dfd6aec4f46f2",
     "semantic_hash": ""
   },
   "src/lib/clinica.ts": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "src/pages/Empresas.tsx": {
-    "mtime": 1791999861.4991574,
-    "seen": 1795517775.1109998,
-    "ast_hash": "d46cc6dba14f370d8c8001d3a81067a2",
+    "mtime": 1796421729.4789999,
+    "seen": 1796421812.236971,
+    "ast_hash": "da411241e7050fa7a73c0bc75fa56bee",
     "semantic_hash": ""
   },
   "src/pages/__tests__/liquidaciones.test.tsx": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "supabase/instalacion_completa.sql": {
-    "mtime": 1792004822.5527084,
-    "seen": 1795517775.1109998,
-    "ast_hash": "e99c9ff8b5708abdd9a5c2ec8ca89025",
+    "mtime": 1796421652.9531956,
+    "seen": 1796421812.236971,
+    "ast_hash": "c5eaf890fb07884e738c1591fb28408e",
     "semantic_hash": ""
   },
   "supabase/migrations/cefalometria_setup.sql": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796421011.684248,
-    "seen": 1796421130.0155199,
-    "ast_hash": "722d751a317e70f1c070e297c78016aa",
+    "mtime": 1796421804.7144144,
+    "seen": 1796421812.236971,
+    "ast_hash": "c81a70357eabc0773cc0c115c279511c",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1722,9 +1722,9 @@
     "semantic_hash": ""
   },
   "src/lib/__tests__/cefalometria-ia-privacidad.test.ts": {
-    "mtime": 1796421011.6290612,
-    "seen": 1796421130.0155199,
-    "ast_hash": "99cacf62dd746dee2f3a7394893ee325",
+    "mtime": 1796421744.3003292,
+    "seen": 1796421812.236971,
+    "ast_hash": "ac18fe99318ea1d8f5e0800a3d369278",
     "semantic_hash": ""
   },
   "src/lib/__tests__/importar-puntos.test.ts": {
@@ -1785,6 +1785,36 @@
     "mtime": 1796395617.1893165,
     "seen": 1796421130.0155199,
     "ast_hash": "526cf61044e42206ebcc4e7e8953ad7c",
+    "semantic_hash": ""
+  },
+  "src/api/__tests__/claves-api.test.ts": {
+    "mtime": 1796421744.2914917,
+    "seen": 1796421812.236971,
+    "ast_hash": "67bb481aa39330eee354fe0fc01e6efd",
+    "semantic_hash": ""
+  },
+  "src/api/claves-api.ts": {
+    "mtime": 1796421682.1955962,
+    "seen": 1796421812.236971,
+    "ast_hash": "2ecaf33f79d39e6d9c31aba4cfa1c83c",
+    "semantic_hash": ""
+  },
+  "src/components/empresas/ClavesApiSistema.tsx": {
+    "mtime": 1796421729.4420016,
+    "seen": 1796421812.236971,
+    "ast_hash": "a67a36cd1f20ae01125e07ee49bcbca0",
+    "semantic_hash": ""
+  },
+  "supabase/functions/gemini-proxy/index.ts": {
+    "mtime": 1796421652.9883146,
+    "seen": 1796421812.236971,
+    "ast_hash": "ecca690596c81ba53b7450c6546b5877",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/claves_api_sistema.sql": {
+    "mtime": 1796421636.7788079,
+    "seen": 1796421812.236971,
+    "ast_hash": "0ee0231411bf5d6baaf509fd3e9a6bd4",
     "semantic_hash": ""
   },
   "package-lock.json": {

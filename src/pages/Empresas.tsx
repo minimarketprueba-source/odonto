@@ -12,6 +12,7 @@ import { useAuth } from '@/context/auth-context'
 import { useCrearEmpresa, useDarAdministrador, useEmpresasDelSistema, useIngresosDueno, entrarAEmpresa, type EmpresaDelSistema } from '@/api/empresas'
 import Swal from 'sweetalert2'
 import { ModalEditarEmpresa } from '@/components/empresas/ModalEditarEmpresa'
+import { ClavesApiSistema } from '@/components/empresas/ClavesApiSistema'
 
 // Solo para el dueño del sistema (la ruta lo exige). Acá se crean empresas, se
 // configuran sus logos/datos de marca y se les da administrador.
@@ -307,6 +308,8 @@ export default function Empresas() {
             })}
           </CardContent>
         </Card>
+
+        <ClavesApiSistema />
       </div>
 
       {/* Modal para editar datos y logos de la empresa */}

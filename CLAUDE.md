@@ -78,6 +78,7 @@ Se aplican pegándolas en el SQL Editor del panel de Supabase; todas son idempot
 | `marca_publica.sql` | Código de acceso por consultorio (`?c=movadent`) y `marca_publica()`: logo en la pantalla de ingreso para todos | Aplicada 2026-10-12 (movadent, sonrisas; probada en vivo) |
 | `dueno_ingreso_unico.sql` | El dueño entra a cada consultorio UNA vez (`dueno_entrar_empresa` / `dueno_salir_empresas`); redefine `agregar_a_empresa` | Aplicada 2026-10-12 (0 membresías del dueño; funciones cerradas a anon) |
 | `dueno_ingreso_permanente.sql` | Corrige la anterior: al entrar, el dueño queda como admin PERMANENTE; `dueno_salir_empresas()` sin efecto; anota ingresos faltantes | Aplicada 2026-10-14 (Sonrisas admin, sin ingreso anotado: entró por la create-user vieja). Falta re-correrla para anotarlo |
+| `claves_api_sistema.sql` | Tabla cerrada `sistema_claves_api` + RPCs `guardar_clave_api` (solo dueño) y `estado_claves_api` (enmascarada) para compartir claves API sin exponerlas al navegador | Pendiente de aplicar en SQL Editor |
 
 ---
 
@@ -246,7 +247,9 @@ Cómo funciona (`supabase/migrations/multiempresa.sql`):
   diga `clinica_id` si llama un dueño); si el correo ya tiene cuenta, la SUMA
   sin tocar su contraseña. `update-user-password` solo cambia contraseñas de
   gente de la empresa del admin y que NO trabaje en otra (si no, el admin de un
-  consultorio podría tomar una cuenta de otro).
+  consultorio podría tomar una cuenta de otro). `gemini-proxy` lee la clave
+  `gemini` de `sistema_claves_api` (sin exponerla al navegador) y ejecuta las
+  consultas de cefalometría e informes para usuarios activos y dueño.
 
 ⚠️ **Las migraciones anteriores a esta tienen un FRENO** al principio: se niegan
 a correr si existe `sistema_duenos`, porque recrearían reglas sin empresa
@@ -594,7 +597,7 @@ genérico en el menú y la pestaña. Ahora (`src/lib/icono-desde-logo.ts`):
 ```bash
 npm run dev          # Vite (puerto 5173)
 npm run build        # tsc && vite build (el type-check bloquea el build)
-npm run test:run     # Vitest una corrida (329 tests)
+npm run test:run     # Vitest una corrida (337 tests)
 npm run lint         # eslint --max-warnings 0
 npm run type-check   # tsc --noEmit
 npm run instalacion  # regenera supabase/instalacion_completa.sql
