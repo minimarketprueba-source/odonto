@@ -38,6 +38,7 @@ import { usePacientes } from '@/api/pacientes'
 import { useCitasDelDia, useMiMedico, fechaHoyISO } from '@/api/citas'
 import { usePresupuestos } from '@/api/odontologia'
 import { useEmpresa } from '@/api/empresa'
+import { usePerfilProfesional } from '@/api/perfil'
 
 function getSaludoInfo() {
   const h = new Date().getHours()
@@ -74,6 +75,7 @@ export default function Dashboard() {
   const { data: pacientes = [] } = usePacientes()
   const { data: citasHoy = [] } = useCitasDelDia(hoy)
   const { data: miMedico } = useMiMedico(user?.id)
+  const { data: perfil } = usePerfilProfesional(user)
   const { data: presupuestos = [] } = usePresupuestos()
 
   const saludo = getSaludoInfo()
@@ -149,7 +151,7 @@ export default function Dashboard() {
           <div className="relative z-10 space-y-1">
             <h1 className="flex items-center gap-2 text-xl font-bold">
               <SaludoIcon className={`h-6 w-6 ${saludo.color}`} />
-              {saludo.texto}, {user?.email?.split('@')[0] || 'Doctor/a'}
+              {saludo.texto}, {perfil?.nombre?.trim() || user?.email?.split('@')[0] || 'Doctor/a'}
             </h1>
             <p className="text-xs text-muted-foreground">{getFechaFormateada()}</p>
             <p className="text-sm font-medium text-slate-600 dark:text-slate-400">

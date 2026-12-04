@@ -7,6 +7,10 @@ export function usePageTitle() {
   const pageTitles: Record<string, string> = {
     "/": "Dashboard",
     "/pacientes": "Pacientes",
+    "/cefalometria": "Cefalometría",
+    "/presupuestos": "Presupuestos",
+    "/liquidaciones": "Liquidaciones",
+    "/empresas": "Empresas",
     "/citas": "Agenda de citas",
     "/horarios": "Horarios de atención",
     "/rac": "Urgencias — Ficha de RAC",
