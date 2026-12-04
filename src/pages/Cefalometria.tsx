@@ -12,6 +12,7 @@ import {
   CefalometriaNoInstaladaError,
 } from '@/api/cefalometria';
 import { usePacientes } from '@/api/pacientes';
+import { useAuth } from '@/context/auth-context';
 import { CefalometriaEditor } from '@/components/cefalometria/CefalometriaEditor';
 import { CasoDetalleView, ImagenGuardada } from '@/components/cefalometria/CasoDetalleView';
 import { EstudioCefalometrico } from '@/types/cefalometria';
@@ -23,6 +24,7 @@ const mensajeError = (error: unknown, porDefecto: string) =>
   error instanceof Error && error.message ? error.message : porDefecto;
 
 export default function Cefalometria() {
+  const { esDueno } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: pacientes = [] } = usePacientes();
   const [busqueda, setBusqueda] = useState('');
@@ -166,6 +168,7 @@ export default function Cefalometria() {
           pacienteDocumento={pacienteSeleccionado?.documento || ''}
           onGuardar={handleGuardar}
           onVolver={() => setEstudioEnEdicion(null)}
+          permiteImportarPuntos={esDueno}
         />
       </AppLayout>
     );

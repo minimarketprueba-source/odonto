@@ -494,6 +494,16 @@ seguir a los puntos; rehacer el trazado la descarta, previa confirmación.
 El usuario quiere que **Autodigitalizar** deje todo bien solo: el detector
 actual no lo logra (ver arriba). El editor usa solo eventos de mouse.
 
+## Cefalometría: Importar puntos (2026-12-04)
+
+Para los estudios de posgrado de una persona. Un programa **fuera del repo**
+(`D:\cephtrace-estudio`, arrastrar la placa sobre `Analizar radiografia.bat`)
+corre CephTrace v4 y genera `*.puntos.json`; el botón **Importar puntos** lo
+carga (`src/lib/importar-puntos.ts`). Licencia **CC BY-NC-SA / BY-NC: solo uso
+no comercial**. No subir modelo ni código al repo y no abrir el botón a los
+consultorios: solo lo ve el dueño del sistema. ANS y Pm salen mal y no se
+importan. Probado con UNA sola placa; sus contornos no sirven, solo los puntos.
+
 ## Los logos
 
 | Archivo | Para qué | Dónde se usa |
@@ -565,7 +575,7 @@ genérico en el menú y la pestaña. Ahora (`src/lib/icono-desde-logo.ts`):
 ```bash
 npm run dev          # Vite (puerto 5173)
 npm run build        # tsc && vite build (el type-check bloquea el build)
-npm run test:run     # Vitest una corrida (289 tests)
+npm run test:run     # Vitest una corrida (323 tests)
 npm run lint         # eslint --max-warnings 0
 npm run type-check   # tsc --noEmit
 npm run instalacion  # regenera supabase/instalacion_completa.sql

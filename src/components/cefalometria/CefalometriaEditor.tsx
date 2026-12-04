@@ -25,6 +25,7 @@ import {
   guardarGeminiApiKey,
   obtenerGeminiApiKey,
 } from '@/lib/cefalometria-ia';
+import { leerPuntosImportados } from '@/lib/importar-puntos';
 import {
   EstudioCefalometrico,
   PuntosCefalometricosMap,
@@ -80,6 +81,8 @@ interface CefalometriaEditorProps {
   onGuardar: (estudioActualizado: EstudioCefalometrico) => Promise<EstudioCefalometrico | void> | void;
   onEliminar?: () => void;
   onVolver?: () => void;
+  /** Solo el dueño del sistema: el modelo que genera los puntos es de uso no comercial. */
+  permiteImportarPuntos?: boolean;
 }
 
 export function CefalometriaEditor({
@@ -89,10 +92,12 @@ export function CefalometriaEditor({
   onGuardar,
   onEliminar,
   onVolver,
+  permiteImportarPuntos = false,
 }: CefalometriaEditorProps) {
   // URL de imagen (local para poder reemplazarla sin recargar la página)
   const [imagenUrl, setImagenUrl] = useState<string>(estudio.imagen_url);
   const fileInputImagenRef = useRef<HTMLInputElement>(null);
+  const fileInputPuntosRef = useRef<HTMLInputElement>(null);
   // Guardada: es una ruta del depósito privado y hay que pedir un enlace.
   // Recién elegida del disco: es un data URL y se muestra tal cual.
   const { data: urlFirmada, isError: errorImagen } = useUrlImagenCefalometria(
@@ -657,6 +662,45 @@ export function CefalometriaEditor({
     setGuiaPosicion({ x: cajaGuia.left - cajaContenedor.left, y: cajaGuia.top - cajaContenedor.top });
     setInicioMovimientoGuia({ x: e.clientX - cajaGuia.left, y: e.clientY - cajaGuia.top });
     setMoviendoGuia(true);
+  };
+
+  // Puntos generados por el programa de análisis de la computadora.
+  const handleImportarPuntos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!archivo) return;
+    try {
+      const img = imgRef.current;
+      if (!img?.naturalWidth) throw new Error('Espere a que cargue la radiografía.');
+      const { puntos: nuevos, dudoso } = leerPuntosImportados(
+        await archivo.text(),
+        img.naturalWidth,
+        img.naturalHeight
+      );
+      if (Object.keys(puntos).length) {
+        const { isConfirmed } = await showSwal({
+          icon: 'warning',
+          title: '¿Reemplazar el trazado actual?',
+          text: 'Los puntos y las líneas corregidas a mano se cambian por los del archivo.',
+          showCancelButton: true,
+          confirmButtonText: 'Reemplazar',
+          cancelButtonText: 'Cancelar',
+        });
+        if (!isConfirmed) return;
+      }
+      setPuntos(nuevos);
+      setCalibracion(sinAjustesDeLineas);
+      setHistorialPuntos([]);
+      setPuntosAjustadosManual(new Set());
+      setPuntoActivoId('');
+      setMostrarContornos(true);
+      setGuardadoStatus('cambios');
+      toast[dudoso ? 'warning' : 'success'](
+        `${dudoso ? 'El análisis fue dudoso. ' : ''}Puntos importados (CephTrace, solo uso académico). Revise cada uno y guarde.`
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo leer el archivo.');
+    }
   };
 
   // Cambiar imagen de radiografía desde disco
@@ -1242,6 +1286,27 @@ export function CefalometriaEditor({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
+              {permiteImportarPuntos && !esFrontal && (
+                <>
+                  <input
+                    ref={fileInputPuntosRef}
+                    type="file"
+                    accept=".json,application/json"
+                    aria-label="Archivo de puntos"
+                    className="hidden"
+                    onChange={handleImportarPuntos}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputPuntosRef.current?.click()}
+                    className="border-slate-700 bg-slate-800/70 text-slate-200 hover:text-white hover:bg-slate-700 h-7 px-2.5 text-[11px]"
+                    title="Cargar el archivo .puntos.json generado en esta computadora (uso académico)"
+                  >
+                    Importar puntos
+                  </Button>
+                </>
+              )}
               <Button
                 variant="outline"
                 size="sm"
