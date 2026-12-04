@@ -14,7 +14,9 @@ function crc32(datos: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-export function armarZip(archivos: { nombre: string; texto: string }[], fecha = new Date()): Uint8Array<ArrayBuffer> {
+export type ArchivoZip = { nombre: string } & ({ texto: string } | { datos: Uint8Array });
+
+export function armarZip(archivos: ArchivoZip[], fecha = new Date()): Uint8Array<ArrayBuffer> {
   const codificar = new TextEncoder();
   const hora = (fecha.getHours() << 11) | (fecha.getMinutes() << 5) | (fecha.getSeconds() >> 1);
   const dia = ((fecha.getFullYear() - 1980) << 9) | ((fecha.getMonth() + 1) << 5) | fecha.getDate();
@@ -24,7 +26,7 @@ export function armarZip(archivos: { nombre: string; texto: string }[], fecha = 
 
   for (const archivo of archivos) {
     const nombre = codificar.encode(archivo.nombre);
-    const datos = codificar.encode(archivo.texto);
+    const datos = "datos" in archivo ? archivo.datos : codificar.encode(archivo.texto);
     // Campos comunes: versión, marca UTF-8, sin comprimir, fecha, CRC y tamaños.
     const comunes = (v: DataView, en: number) => {
       v.setUint16(en, 20, true);

@@ -477,8 +477,10 @@ tabla, la pantalla lo dice. Otras decisiones:
 Mantenimiento → Consultorio → **Descargar copia** (solo admin): zip con CSV de
 pacientes, presupuestos, procedimientos, pagos, anamnesis, historia clínica,
 odontogramas, periodontogramas y recetas de la empresa activa
-(`src/lib/respaldo.ts`). Es todo o nada. **No** incluye imágenes,
-consentimientos, citas ni cefalometrías, y no hay pantalla para restaurar.
+(`src/lib/respaldo.ts`). Es todo o nada. **Descargar imágenes** va aparte
+(`src/lib/respaldo-imagenes.ts`): radiografías y cefalometría en partes de
+150 MB con `indice.csv`; lo que no baja queda anotado. **No** incluye
+consentimientos, citas ni trazados, y no hay pantalla para restaurar.
 Las listas grandes se traen con `traerTodo` (`src/lib/paginar.ts`): Supabase
 corta en 1.000 filas sin avisar.
 

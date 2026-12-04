@@ -132,7 +132,7 @@ export async function generarRespaldo(ahora = new Date()): Promise<Respaldo> {
   return { nombre: `copia-de-seguridad-${dia}.zip`, contenido: armarZip(archivos, ahora), cantidades };
 }
 
-export function descargarRespaldo({ nombre, contenido }: Respaldo): void {
+export function descargarRespaldo({ nombre, contenido }: Pick<Respaldo, "nombre" | "contenido">): void {
   const url = URL.createObjectURL(new Blob([contenido], { type: "application/zip" }));
   const enlace = document.createElement("a");
   enlace.href = url;
