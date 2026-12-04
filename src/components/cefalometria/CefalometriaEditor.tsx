@@ -855,7 +855,7 @@ export function CefalometriaEditor({
       const respuesta = await showSwal({
         icon: 'warning',
         title: '¿Enviar la radiografía a Google?',
-        text: 'Gemini necesita recibir la imagen. Si la placa tiene impreso el nombre u otro dato del paciente, también se envía. Con el detector local la imagen no sale de este equipo.',
+        text: 'Gemini necesita recibir una copia de la imagen. Antes de enviarla, la app tapa en negro el borde superior y las esquinas inferiores (donde suele ir el nombre, logo o foto), sin modificar tu radiografía original. Con el detector local la imagen no sale de este equipo.',
         showDenyButton: true,
         showCancelButton: true,
         confirmButtonText: 'Enviar a Google',

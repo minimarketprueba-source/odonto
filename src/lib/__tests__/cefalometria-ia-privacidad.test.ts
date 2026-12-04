@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import * as clavesApi from "@/api/claves-api";
-import { detectarPuntosConIA, guardarGeminiApiKey } from "@/lib/cefalometria-ia";
+import {
+  calcularZonasMascaraPrivacidad,
+  detectarPuntosConIA,
+  guardarGeminiApiKey,
+} from "@/lib/cefalometria-ia";
 
 describe("la radiografía no sale del equipo sin permiso", () => {
   afterEach(() => {
@@ -53,6 +57,8 @@ describe("la radiografía no sale del equipo sin permiso", () => {
           height: 803,
           getContext: () => ({
             drawImage: () => {},
+            fillStyle: "",
+            fillRect: () => {},
             getImageData: () => ({ data: new Uint8ClampedArray(240 * 240 * 4) }),
           }),
           toDataURL: () => "data:image/jpeg;base64,ZmFrZQ==",
@@ -99,6 +105,8 @@ describe("la radiografía no sale del equipo sin permiso", () => {
           height: 803,
           getContext: () => ({
             drawImage: () => {},
+            fillStyle: "",
+            fillRect: () => {},
             getImageData: () => ({ data: new Uint8ClampedArray(240 * 240 * 4) }),
           }),
           toDataURL: () => "data:image/jpeg;base64,ZmFrZQ==",
@@ -126,6 +134,64 @@ describe("la radiografía no sale del equipo sin permiso", () => {
       const r = await detectarPuntosConIA(fakeImg, 1005, 803, false, false);
       expect(proxySpy).not.toHaveBeenCalled();
       expect(r.metodo).toBe("vision-local");
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("calcula el tapado del borde superior y esquinas inferiores sin cubrir el área anatómica central", () => {
+    const zonas = calcularZonasMascaraPrivacidad(1000, 800);
+    expect(zonas).toEqual([
+      { x: 0, y: 0, w: 1000, h: 104 },
+      { x: 0, y: 672, w: 220, h: 128 },
+      { x: 780, y: 656, w: 220, h: 144 },
+    ]);
+  });
+
+  it("tapa en negro borde superior y esquinas antes de exportar la copia para Gemini", async () => {
+    const llamadasFillRect: Array<[number, number, number, number]> = [];
+    const orden: string[] = [];
+    const ctxFake = {
+      fillStyle: "",
+      drawImage: () => orden.push("drawImage"),
+      fillRect: (x: number, y: number, w: number, h: number) => {
+        orden.push("fillRect");
+        llamadasFillRect.push([x, y, w, h]);
+      },
+      getImageData: () => ({ data: new Uint8ClampedArray(240 * 240 * 4) }),
+    };
+
+    vi.spyOn(clavesApi, "llamarGeminiServidor").mockResolvedValue({
+      ok: true,
+      texto: JSON.stringify({ S: { x: 500, y: 220 }, N: { x: 760, y: 160 }, Me: { x: 750, y: 710 } }),
+    });
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
+      if (tag === "canvas") {
+        return {
+          width: 1000,
+          height: 800,
+          getContext: () => ctxFake,
+          toDataURL: () => {
+            orden.push("toDataURL");
+            return "data:image/jpeg;base64,ZmFrZQ==";
+          },
+        } as unknown as HTMLCanvasElement;
+      }
+      return origCreate(tag);
+    }) as typeof document.createElement);
+
+    try {
+      const fakeImg = { naturalWidth: 1000, naturalHeight: 800 } as HTMLImageElement;
+      await detectarPuntosConIA(fakeImg, 1000, 800, false, true);
+
+      expect(ctxFake.fillStyle).toBe("#000000");
+      expect(llamadasFillRect).toHaveLength(3);
+      expect(llamadasFillRect[0]).toEqual([0, 0, 1000, 104]);
+      const idxExport = orden.indexOf("toDataURL");
+      expect(idxExport).toBeGreaterThan(0);
+      expect(orden.filter((op) => op === "fillRect")).toHaveLength(3);
+      expect(orden.lastIndexOf("fillRect")).toBeLessThan(idxExport);
     } finally {
       vi.restoreAllMocks();
     }

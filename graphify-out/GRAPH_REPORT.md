@@ -1,24 +1,24 @@
 # Graph Report - Odonto  (2026-12-04)
 
 ## Corpus Check
-- 269 files · ~221,886 words
+- 269 files · ~222,347 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 2, .example 1)
 
 ## Summary
-- 2142 nodes · 5893 edges · 122 communities (95 shown, 27 thin omitted)
+- 2145 nodes · 5899 edges · 118 communities (92 shown, 26 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 87 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5f9e7f0b`
+- Built from commit: `adb7c8c9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Button
+- empresa.ts
 - Citas.tsx
-- header.tsx
+- dropdown-menu.tsx
 - periodontograma.ts
 - cn
 - ui/sidebar.tsx
@@ -30,9 +30,9 @@
 - useAuth
 - compilerOptions
 - Usuarios.tsx
-- react
+- lucide-react
 - cefalometria-ajuste.ts
-- Reportes.tsx
+- Mantenimiento.tsx
 - main.tsx
 - alert-dialog.tsx
 - scripts
@@ -47,22 +47,22 @@
 - menubar.tsx
 - respaldo-imagenes.ts
 - multiempresa.sql
-- citas.ts
-- @tanstack/react-query
+- header.tsx
+- PerfilUsuario.tsx
 - dependencies
 - Recetas.tsx
 - carousel.tsx
 - .prettierrc.json
 - cefalometria-ia.ts
-- anulaciones.ts
+- icono-desde-logo.ts
 - cita-form.tsx
 - form.tsx
 - with
 - drawer.tsx
 - compilerOptions
-- procedimientos.ts
-- empresa.ts
-- swal.tsx
+- Reportes.tsx
+- imprimir.ts
+- @supabase/supabase-js
 - sentry.ts
 - Liquidaciones.tsx
 - skeleton-dashboard.tsx
@@ -75,49 +75,46 @@
 - collapsible.tsx
 - virtualized-list.tsx
 - respaldo.ts
-- use-intersection-observer.ts
+- date-picker.tsx
 - Los módulos
 - vite-env.d.ts
-- pacientes.ts
+- clinica.ts
 - recalcularTrasGuardar
 - auth.users
 - vercel.json
 - presupuestos-totales.test.ts
 - claves-api.ts
-- @radix-ui/react-dialog
+- DatosConsultorio.tsx
 - PanelBoltonNance.tsx
-- supabase
+- evoluciones.ts
 - public.recetas
 - CLAUDE.md
 - api/cefalometria.ts
-- FichaPaciente.tsx
+- Button
 - productividad.ts
 - public.pacientes
 - esquema.ts
 - empresas.ts
-- security.ts
+- respaldo-imagenes.test.ts
 - build
-- sheet.tsx
+- @radix-ui/react-navigation-menu
 - Instalar el sistema para un consultorio nuevo
 - armar-instalacion.mjs
 - @testing-library/react
-- navigation-menu.tsx
+- react
 - public.pagos_presupuesto
 - public.user_roles
 - create-user/index.ts
 - traerTodo
 - base_schema.sql
-- AGENTS.md — Reglas y Memoria del Proyecto Sanidad ISEPOL
-- use-install-pwa.tsx
+- @radix-ui/react-radio-group
+- @radix-ui/react-separator
+- recharts
 - combinedOptions
 - cobros.ts
 - esquema_completo.sql
 - historial_procedimientos_y_archivos.sql
-- embla-carousel-react
-- @emotion/react@^11.14.0
 - public.cefalometria_estudios
-- @radix-ui/react-avatar
-- react-resizable-panels
 - @radix-ui/react-aspect-ratio
 - main.cjs
 
@@ -134,8 +131,6 @@
 10. `CardContent()` - 45 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Suscripciones en Tiempo Real (Supabase Realtime)` --references--> `useRealtimeSubscriptions()`  [INFERRED]
-  .agents/AGENTS.md → src/hooks/use-realtime-subscriptions.ts
 - `5. Faltan columnas que el código pide` --references--> `avisarEsquemaFaltante()`  [INFERRED]
   CLAUDE.md → src/lib/esquema.ts
 - `Lo que se hizo el 2026-08-04/05` --references--> `telefonoParaWhatsApp()`  [INFERRED]
@@ -144,23 +139,25 @@
   CLAUDE.md → src/lib/paginar.ts
 - `Cefalometría (revisado el 2026-09-30)` --references--> `useUrlImagenCefalometria()`  [INFERRED]
   CLAUDE.md → src/api/cefalometria.ts
+- `Revisión del 2026-10-12` --references--> `handleDbError()`  [INFERRED]
+  CLAUDE.md → src/api/odontologia.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (122 total, 27 thin omitted)
+## Communities (118 total, 26 thin omitted)
 
-### Community 0 - "Button"
-Cohesion: 0.25
-Nodes (26): cambiarCorreoPropio(), ClavesApiSistema(), Odontograma(), Button, Card(), CardContent(), CardDescription(), CardFooter() (+18 more)
+### Community 0 - "empresa.ts"
+Cohesion: 0.19
+Nodes (18): ActualizarEmpresaInput, empresaKeys, fetchEmpresa(), guardarCache(), idEmpresaActiva(), leerCache(), marcaPublica(), recordarCodigoDe() (+10 more)
 
 ### Community 1 - "Citas.tsx"
-Cohesion: 0.16
-Nodes (20): resumenPreconsulta(), tienePreconsulta(), turnoDeHora(), useCambiarEstadoCita(), Switch(), DatosRecordatorioCita, enlaceWhatsApp(), EstadoCuenta (+12 more)
+Cohesion: 0.06
+Nodes (62): anularConsulta(), AnularConsultaInput, anularReceta(), borrarCita(), citaTieneConsulta(), invalidarTodo(), MOTIVOS_ANULACION, restaurarConsulta() (+54 more)
 
-### Community 2 - "header.tsx"
-Cohesion: 0.07
-Nodes (49): react-day-picker@9.8.0, date-fns, react-day-picker, fetchNotificaciones(), marcarLeida(), marcarTodasLeidas(), Notificacion, useMarcarLeida() (+41 more)
+### Community 2 - "dropdown-menu.tsx"
+Cohesion: 0.13
+Nodes (21): fetchNotificaciones(), marcarLeida(), marcarTodasLeidas(), Notificacion, useMarcarLeida(), useMarcarTodasLeidas(), useNotificaciones(), haceCuanto() (+13 more)
 
 ### Community 3 - "periodontograma.ts"
 Cohesion: 0.15
@@ -168,15 +165,15 @@ Nodes (16): calcularNIC(), DatosDiente, DatosPeriodontograma, fetchPeriodontogra
 
 ### Community 4 - "cn"
 Cohesion: 0.07
-Nodes (32): AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis(), BreadcrumbItem() (+24 more)
+Nodes (40): AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis(), BreadcrumbItem() (+32 more)
 
 ### Community 5 - "ui/sidebar.tsx"
-Cohesion: 0.09
-Nodes (31): Separator(), SidebarContent(), SidebarContext, SidebarContextProps, SidebarFooter(), SidebarGroup(), SidebarGroupAction(), SidebarGroupContent() (+23 more)
+Cohesion: 0.07
+Nodes (41): Separator(), Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay(), SheetPortal() (+33 more)
 
 ### Community 6 - "odontologia.ts"
-Cohesion: 0.08
-Nodes (44): ArchivoRadiografiaSubido, ConsentimientoPaciente, createConsentimiento(), createPacienteImagen(), createPresupuesto(), deletePresupuesto(), DetalleRealizadoFila, diaLocal() (+36 more)
+Cohesion: 0.07
+Nodes (45): ArchivoRadiografiaSubido, ConsentimientoPaciente, createConsentimiento(), createPacienteImagen(), createPresupuesto(), deletePresupuesto(), DetalleRealizadoFila, diaLocal() (+37 more)
 
 ### Community 7 - "hooks/use-toast.ts"
 Cohesion: 0.08
@@ -191,8 +188,8 @@ Cohesion: 0.42
 Nodes (8): ClaveSigno, conComa(), enteroSignoONull(), numeroSignoONull(), RANGOS_SIGNOS, RangoSigno, validarSignosVitales(), validarSignoVital()
 
 ### Community 10 - "Odontograma.tsx"
-Cohesion: 0.10
-Nodes (26): OdontogramaRegistro, DienteFigura(), DienteFiguraProps, esSuperior(), tipoDeDiente(), TipoDiente, buscarEstado(), CaraDental (+18 more)
+Cohesion: 0.07
+Nodes (39): OdontogramaRegistro, CLINICA_ID_UNICA_LEGADO, createPaciente(), CreatePacienteInput, desactivarPaciente(), fetchPaciente(), fetchPacientes(), mensajeError() (+31 more)
 
 ### Community 11 - "useAuth"
 Cohesion: 0.16
@@ -204,19 +201,19 @@ Nodes (21): compilerOptions, allowImportingTsExtensions, allowJs, esModuleIntero
 
 ### Community 13 - "Usuarios.tsx"
 Cohesion: 0.10
-Nodes (25): Checkbox(), detalleDeError(), esRolAsignable(), estadoHttpDe(), FilaListaUsuarios, formatDate(), getInitials(), getRoleLabel() (+17 more)
+Nodes (24): detalleDeError(), esRolAsignable(), estadoHttpDe(), FilaListaUsuarios, formatDate(), getInitials(), getRoleLabel(), mensajeErrorFuncion() (+16 more)
 
-### Community 14 - "react"
+### Community 14 - "lucide-react"
 Cohesion: 0.12
-Nodes (23): react, react-router-dom, usePresupuestos(), usePerfilProfesional(), ProtectedRouteProps, SinAcceso(), AppLayout(), AppLayoutProps (+15 more)
+Nodes (29): lucide-react, react-router-dom, sweetalert2, useEmpresa(), ProtectedRouteProps, SinAcceso(), CasoDetalleView(), AppLayout() (+21 more)
 
 ### Community 15 - "cefalometria-ajuste.ts"
 Cohesion: 0.19
 Nodes (20): Cefalometría: Importar puntos (2026-12-04), ajustarLineasALaPlaca(), completarConPlantillaDeformada(), crearDeformacion(), desenfocar(), ImagenGris, LINEAS_A_PEGAR, LINEAS_DE_PIEL (+12 more)
 
-### Community 16 - "Reportes.tsx"
-Cohesion: 0.12
-Nodes (38): fechaLocalISO(), countCie10(), createCie10(), createEspecialidad(), createMedico(), CreateMedicoInput, CuentaVinculable, Especialidad (+30 more)
+### Community 16 - "Mantenimiento.tsx"
+Cohesion: 0.06
+Nodes (47): AGENTS.md — Reglas y Memoria del Proyecto Sanidad ISEPOL, Impresión y Exportación a PDF, Regla de Confidencialidad Gineco-Obstétrica, Roles y Matriz de Permisos Sanitarios, Suscripciones en Tiempo Real (Supabase Realtime), @tanstack/react-query, countCie10(), createCie10() (+39 more)
 
 ### Community 17 - "main.tsx"
 Cohesion: 0.15
@@ -235,15 +232,15 @@ Cohesion: 0.15
 Nodes (18): AuthContext, AuthContextType, AuthProvider(), DEFAULT_PERMISOS_CLINICA, EmpresaDeUsuario, esEstadoActivo(), MODULOS_CLINICA, normalizarRol() (+10 more)
 
 ### Community 21 - "supabase.ts"
-Cohesion: 0.23
-Nodes (11): AuthError, clearProjectStorage(), clearStorageKey(), globalForSupabase, handleAuthError(), initSupabaseClient(), LEGACY_KEYS, migrarClaveDeSesion() (+3 more)
+Cohesion: 0.14
+Nodes (18): recordAuditAction(), recordUserAdminAction, logger, AuthError, clearProjectStorage(), clearStorageKey(), getSupabaseAnonKey(), getSupabaseUrl() (+10 more)
 
 ### Community 22 - "instalacion_completa.sql"
 Cohesion: 0.07
 Nodes (39): clinicas_codigo_acceso_unico, notificaciones_user_idx, public.ausencias_medicos, public.cefalometria_estudios, public.cie10, public.citas, public.clinicas, public.consentimientos_paciente (+31 more)
 
 ### Community 23 - "App.tsx"
-Cohesion: 0.14
+Cohesion: 0.16
 Nodes (21): App(), AuthCallback, AuthRedirect(), Cefalometria, Citas, ConfigurarSupabase, ConfirmarCorreo, Dashboard (+13 more)
 
 ### Community 24 - "components.json"
@@ -252,43 +249,43 @@ Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 mor
 
 ### Community 25 - "devDependencies"
 Cohesion: 0.04
-Nodes (78): author, description, devDependencies, autoprefixer@^10.4.20, baseline-browser-mapping@^2.10.0, @commitlint/cli@^18.4.3, @commitlint/config-conventional@^18.4.3, concurrently@^8.2.2 (+70 more)
+Nodes (79): author, description, devDependencies, autoprefixer@^10.4.20, baseline-browser-mapping@^2.10.0, @commitlint/cli@^18.4.3, @commitlint/config-conventional@^18.4.3, concurrently@^8.2.2 (+71 more)
 
 ### Community 26 - "CefalometriaEditor.tsx"
 Cohesion: 0.12
-Nodes (22): CefalometriaEditor(), estudio, Slider(), leerGrises(), alinearPlantillaASNaMe(), calcularSintesisRicketts(), detectarPuntosEnRadiografia(), distanciaPuntos() (+14 more)
+Nodes (23): consultarGeminiEnServidor(), CefalometriaEditor(), estudio, Slider(), leerGrises(), alinearPlantillaASNaMe(), calcularSintesisRicketts(), detectarPuntosEnRadiografia() (+15 more)
 
 ### Community 27 - "ModalEditarEmpresa.tsx"
-Cohesion: 0.21
-Nodes (23): lucide-react, EmpresaDelSistema, useIngresosDueno(), CasoDetalleView(), PreconsultaDialog(), vacio(), ReagendarDialog(), ModalEditarEmpresa() (+15 more)
+Cohesion: 0.20
+Nodes (27): sonner, EmpresaDelSistema, useIngresosDueno(), PreconsultaDialog(), vacio(), ReagendarDialog(), ModalEditarEmpresa(), ModalEditarEmpresaProps (+19 more)
 
 ### Community 28 - "menubar.tsx"
 Cohesion: 0.12
 Nodes (12): Menubar(), MenubarCheckboxItem(), MenubarContent(), MenubarItem(), MenubarLabel(), MenubarPortal(), MenubarRadioItem(), MenubarSeparator() (+4 more)
 
 ### Community 29 - "respaldo-imagenes.ts"
-Cohesion: 0.15
-Nodes (16): bajar(), BYTES_POR_PARTE, carpeta(), extension(), EXTENSIONES, Fila, leer(), limpiar() (+8 more)
+Cohesion: 0.17
+Nodes (17): bajar(), BYTES_POR_PARTE, carpeta(), extension(), EXTENSIONES, Fila, leer(), limpiar() (+9 more)
 
 ### Community 30 - "multiempresa.sql"
 Cohesion: 0.07
 Nodes (20): public.dueno_entrar_empresa(), clinicas_codigo_acceso_unico, public.fn_codigo_acceso_clinica(), public.marca_publica(), trg_codigo_acceso_clinica, odontologia_precios_codigo_por_empresa, public.cambiar_empresa(), public.crear_empresa() (+12 more)
 
-### Community 31 - "citas.ts"
-Cohesion: 0.11
-Nodes (22): admitirCita(), Cita, createCita(), CreateCitaInput, EstadoCita, ESTADOS_CITA, faltaMigracionPreconsulta(), fetchCitasDelDia() (+14 more)
+### Community 31 - "header.tsx"
+Cohesion: 0.23
+Nodes (16): RealtimeIndicator(), RealtimeIndicatorProps, Header(), Combobox(), ComboboxProps, OpcionCombobox, Command(), CommandDialog() (+8 more)
 
-### Community 32 - "@tanstack/react-query"
-Cohesion: 0.15
-Nodes (16): @tanstack/react-query@^5.90.12, @tanstack/react-query, esColumnaFaltante(), fetchPerfilProfesional(), guardarPerfilPropio(), PerfilProfesional, unirNombre(), canalFalso (+8 more)
+### Community 32 - "PerfilUsuario.tsx"
+Cohesion: 0.33
+Nodes (10): cambiarCorreoPropio(), esColumnaFaltante(), fetchPerfilProfesional(), guardarPerfilPropio(), PerfilProfesional, unirNombre(), usePerfilProfesional(), showSwalError() (+2 more)
 
 ### Community 33 - "dependencies"
-Cohesion: 0.03
-Nodes (78): dependencies, clsx@^2.1.1, cmdk@1.0.4, date-fns@^4.1.0, date-fns-tz@^3.2.0, grapify@^1.0.7, input-otp@1.4.1, lucide-react@^0.454.0 (+70 more)
+Cohesion: 0.02
+Nodes (82): dependencies, class-variance-authority@^0.7.1, cmdk@1.0.4, date-fns@^4.1.0, date-fns-tz@^3.2.0, embla-carousel-react@8.5.1, @emotion/react@^11.14.0, @emotion/styled@^11.14.1 (+74 more)
 
 ### Community 34 - "Recetas.tsx"
-Cohesion: 0.20
-Nodes (14): emitirConNumero(), esConflictoDeNumero(), MAX_INTENTOS_NUMERO, siguienteNumero(), anularReceta(), createReceta(), CreateRecetaInput, FALTA_MIGRACION_RECETAS (+6 more)
+Cohesion: 0.16
+Nodes (15): emitirConNumero(), esConflictoDeNumero(), MAX_INTENTOS_NUMERO, siguienteNumero(), anularReceta(), createReceta(), CreateRecetaInput, FALTA_MIGRACION_RECETAS (+7 more)
 
 ### Community 35 - "carousel.tsx"
 Cohesion: 0.19
@@ -299,16 +296,16 @@ Cohesion: 0.18
 Nodes (10): arrowParens, bracketSpacing, endOfLine, jsxSingleQuote, plugins, printWidth, semi, singleQuote (+2 more)
 
 ### Community 37 - "cefalometria-ia.ts"
-Cohesion: 0.20
-Nodes (16): llamarGeminiServidor(), calcularBolton(), detectarContornoAnatomicoEnCanvas(), interpolarTablaBolton(), SintesisRicketts, convertirImagenABase64(), detectarPuntosConIA(), detectarPuntosVisionLocal() (+8 more)
+Cohesion: 0.21
+Nodes (16): llamarGeminiServidor(), detectarContornoAnatomicoEnCanvas(), SintesisRicketts, aplicarMascaraPrivacidadEnCanvas(), calcularZonasMascaraPrivacidad(), convertirImagenABase64(), detectarPuntosConIA(), detectarPuntosVisionLocal() (+8 more)
 
-### Community 38 - "anulaciones.ts"
-Cohesion: 0.26
-Nodes (17): anularConsulta(), AnularConsultaInput, anularReceta(), borrarCita(), citaTieneConsulta(), invalidarTodo(), MOTIVOS_ANULACION, restaurarConsulta() (+9 more)
+### Community 38 - "icono-desde-logo.ts"
+Cohesion: 0.20
+Nodes (18): buscarSimbolo(), cargarImagen(), finDelPrimerBloque(), fondoQueContrasta(), iconoConInicial(), iconoDesdeLogo(), ImagenRGBA, inicialDe() (+10 more)
 
 ### Community 39 - "cita-form.tsx"
-Cohesion: 0.16
-Nodes (34): useMedicosActivos(), evaluarDisponibilidad(), useAusencias(), useHorarios(), esPacienteExterno(), labelTipoPaciente(), Paciente, TIPOS_PACIENTE (+26 more)
+Cohesion: 0.17
+Nodes (30): useMedicosActivos(), evaluarDisponibilidad(), useAusencias(), useHorarios(), esPacienteExterno(), labelTipoPaciente(), Paciente, TIPOS_PACIENTE (+22 more)
 
 ### Community 40 - "form.tsx"
 Cohesion: 0.23
@@ -326,33 +323,33 @@ Nodes (7): DrawerContent(), DrawerDescription(), DrawerFooter(), DrawerHeader(),
 Cohesion: 0.22
 Nodes (8): compilerOptions, allowSyntheticDefaultImports, composite, module, moduleResolution, skipLibCheck, strict, include
 
-### Community 44 - "procedimientos.ts"
-Cohesion: 0.28
-Nodes (6): fetchProcedimientosPaciente(), NuevoProcedimiento, ProcedimientoSanitario, TipoProcedimiento, TIPOS_PROCEDIMIENTO, useProcedimientosPaciente()
+### Community 44 - "Reportes.tsx"
+Cohesion: 0.25
+Nodes (17): fechaHoyISO(), fechaLocalISO(), useDeletePresupuesto(), useOdontoPrecios(), Tabs(), TabsContent(), TabsList(), TabsTrigger() (+9 more)
 
-### Community 45 - "empresa.ts"
-Cohesion: 0.05
-Nodes (81): Convenciones, La marca es igual para TODOS los consultorios (2026-10-12), Los logos, achicarIcono(), achicarLogo(), actualizarEmpresa(), ActualizarEmpresaInput, empresaKeys (+73 more)
+### Community 45 - "imprimir.ts"
+Cohesion: 0.12
+Nodes (27): Convenciones, FILAS_NANCE, getEmpresa(), lineaContacto(), DatosComprobantePagos, DatosImpresionPeriodontograma, DatosImpresionPresupuesto, DatosImpresionProductividad (+19 more)
 
-### Community 46 - "swal.tsx"
-Cohesion: 0.31
-Nodes (6): sweetalert2@^11.26.3, sweetalert2, ensureSwal(), sleep(), SwalLib, useSwal()
+### Community 46 - "@supabase/supabase-js"
+Cohesion: 0.06
+Nodes (18): clsx@^2.1.1, grapify@^1.0.7, pg@^8.22.0, @radix-ui/react-dropdown-menu@2.1.4, @radix-ui/react-menubar@1.1.4, @radix-ui/react-popover@1.1.4, @radix-ui/react-switch@1.1.2, react-helmet-async@^2.0.5 (+10 more)
 
 ### Community 47 - "sentry.ts"
 Cohesion: 0.14
 Nodes (5): @sentry/react@^7.91.0, @sentry/tracing@^7.91.0, @sentry/react, @sentry/tracing, SentryErrorBoundary
 
 ### Community 48 - "Liquidaciones.tsx"
-Cohesion: 0.26
-Nodes (12): createLiquidacion(), fetchLiquidaciones(), Liquidacion, marcarLiquidacionPagada(), useCreateLiquidacion(), useLiquidaciones(), useMarcarLiquidacionPagada(), formatDateDisplay() (+4 more)
+Cohesion: 0.36
+Nodes (7): createLiquidacion(), fetchLiquidaciones(), Liquidacion, marcarLiquidacionPagada(), useCreateLiquidacion(), useLiquidaciones(), useMarcarLiquidacionPagada()
 
 ### Community 49 - "skeleton-dashboard.tsx"
-Cohesion: 0.47
-Nodes (8): SidebarMenuSkeleton(), SkeletonDashboard(), SkeletonLineChart(), SkeletonPieChart(), SkeletonStatsCard(), SkeletonTable(), SkeletonTableRow(), Skeleton()
+Cohesion: 0.64
+Nodes (7): SkeletonDashboard(), SkeletonLineChart(), SkeletonPieChart(), SkeletonStatsCard(), SkeletonTable(), SkeletonTableRow(), Skeleton()
 
 ### Community 50 - "ErrorBoundary.tsx"
-Cohesion: 0.21
-Nodes (8): ErrorBoundary, ErrorBoundaryProps, ErrorBoundaryState, recordAuditAction(), recordUserAdminAction, logger, esErrorDeVersionNueva(), recargarUnaVez()
+Cohesion: 0.32
+Nodes (5): ErrorBoundary, ErrorBoundaryProps, ErrorBoundaryState, esErrorDeVersionNueva(), recargarUnaVez()
 
 ### Community 51 - "context-menu.tsx"
 Cohesion: 0.12
@@ -375,12 +372,12 @@ Cohesion: 0.25
 Nodes (6): react-virtualized-auto-sizer@^1.0.26, react-window@^1.8.11, react-virtualized-auto-sizer, react-window, VirtualizedList, VirtualizedListProps
 
 ### Community 58 - "respaldo.ts"
-Cohesion: 0.21
-Nodes (12): aplanar(), armarCsv(), celda(), Fila, generarRespaldo(), PLANILLAS, Respaldo, RESPUESTAS (+4 more)
+Cohesion: 0.27
+Nodes (10): CopiaSeguridad(), aplanar(), armarCsv(), celda(), descargarRespaldo(), Fila, generarRespaldo(), PLANILLAS (+2 more)
 
-### Community 59 - "use-intersection-observer.ts"
-Cohesion: 0.67
-Nodes (3): useInfiniteScroll(), useIntersectionObserver(), UseIntersectionObserverProps
+### Community 59 - "date-picker.tsx"
+Cohesion: 0.28
+Nodes (11): date-fns, react-day-picker, Calendar(), CalendarDayButton(), DatePicker(), DatePickerProps, DatePickerWithRange(), DatePickerWithRangeProps (+3 more)
 
 ### Community 60 - "Los módulos"
 Cohesion: 0.07
@@ -390,9 +387,9 @@ Nodes (28): 🫀 Anamnesis, 📐 Cefalometría, 📅 Citas, 📲 Envío por What
 Cohesion: 0.40
 Nodes (4): *.css, ImportMeta, ImportMetaEnv, Window
 
-### Community 62 - "pacientes.ts"
-Cohesion: 0.20
-Nodes (14): CLINICA_ID_UNICA_LEGADO, createPaciente(), CreatePacienteInput, desactivarPaciente(), fetchPaciente(), mensajeError(), reactivarPaciente(), TipoPaciente (+6 more)
+### Community 62 - "clinica.ts"
+Cohesion: 0.27
+Nodes (10): La marca es igual para TODOS los consultorios (2026-10-12), Los logos, armados, armar(), placas, useIconoEmpresa(), usePlacaLogo(), useMarcaNavegador() (+2 more)
 
 ### Community 63 - "recalcularTrasGuardar"
 Cohesion: 0.22
@@ -407,20 +404,20 @@ Cohesion: 0.15
 Nodes (12): 1. Los ids son UUID, el código heredado los trata como números, 2. RLS activado sin políticas significa "cerrado para todos", 3. Los totales guardados no se actualizan solos, 4. Módulos que fingían funcionar, 5. Faltan columnas que el código pide, Las cinco trampas de este proyecto, addPagoPresupuesto(), recalcularTotalesPresupuesto() (+4 more)
 
 ### Community 67 - "claves-api.ts"
-Cohesion: 0.23
-Nodes (11): consultarGeminiEnServidor(), EstadoClaveApi, faltaMigracionClavesApi(), guardarClaveApi(), listarEstadoClavesApi(), PayloadGeminiServidor, QUERY_KEY, RespuestaGeminiServidor (+3 more)
+Cohesion: 0.22
+Nodes (11): vitest, EstadoClaveApi, faltaMigracionClavesApi(), guardarClaveApi(), listarEstadoClavesApi(), PayloadGeminiServidor, QUERY_KEY, RespuestaGeminiServidor (+3 more)
 
-### Community 68 - "@radix-ui/react-dialog"
-Cohesion: 0.06
-Nodes (18): @emotion/styled@^11.14.1, @hookform/resolvers@^3.10.0, @radix-ui/react-accordion@1.2.2, @radix-ui/react-context-menu@2.2.4, @radix-ui/react-dialog@1.1.4, @radix-ui/react-progress@1.1.1, @radix-ui/react-slider@1.2.2, @radix-ui/react-toggle-group@1.1.1 (+10 more)
+### Community 68 - "DatosConsultorio.tsx"
+Cohesion: 0.39
+Nodes (8): achicarIcono(), achicarLogo(), procesarImagen(), useActualizarEmpresa(), DatosConsultorio(), aclararColor(), EMPRESA_PREDETERMINADA, showSwalInfo()
 
 ### Community 69 - "PanelBoltonNance.tsx"
-Cohesion: 0.12
-Nodes (22): DIENTES_INF_12, DIENTES_INF_6, DIENTES_SUP_12, DIENTES_SUP_6, FilaUap, numOrUndef(), PanelBoltonNance(), PanelBoltonNanceProps (+14 more)
+Cohesion: 0.11
+Nodes (25): DIENTES_INF_12, DIENTES_INF_6, DIENTES_SUP_12, DIENTES_SUP_6, FilaUap, numOrUndef(), PanelBoltonNance(), PanelBoltonNanceProps (+17 more)
 
-### Community 70 - "supabase"
-Cohesion: 0.24
-Nodes (8): createEvolucion(), EvolucionClinica, fetchEvoluciones(), useCreateEvolucion(), fetchSillones(), Sillon, useSillones(), supabase
+### Community 70 - "evoluciones.ts"
+Cohesion: 0.50
+Nodes (4): createEvolucion(), EvolucionClinica, fetchEvoluciones(), useCreateEvolucion()
 
 ### Community 71 - "public.recetas"
 Cohesion: 0.16
@@ -434,9 +431,9 @@ Nodes (37): Cefalometría: líneas corregibles a mano (2026-12-04), Comandos, Co
 Cohesion: 0.20
 Nodes (15): RFC-4122, CefalometriaNoInstaladaError, comprimir(), eliminarEstudioCefalometrico(), esRutaDeposito(), getEstudiosPorPaciente(), guardarEstudioCefalometrico(), obtenerUrlImagen() (+7 more)
 
-### Community 74 - "FichaPaciente.tsx"
-Cohesion: 0.13
-Nodes (30): sonner, fechaHoyISO(), useMiMedico(), useEvoluciones(), usePacienteAnamnesis(), useProcedimientosRealizadosPaciente(), faltaMigracionRecetas(), EvolucionClinica() (+22 more)
+### Community 74 - "Button"
+Cohesion: 0.12
+Nodes (47): useMiMedico(), useEvoluciones(), usePacienteAnamnesis(), usePresupuestos(), useProcedimientosRealizadosPaciente(), faltaMigracionRecetas(), ClavesApiSistema(), Odontograma() (+39 more)
 
 ### Community 75 - "productividad.ts"
 Cohesion: 0.17
@@ -447,40 +444,36 @@ Cohesion: 0.25
 Nodes (14): pacientes_documento_por_empresa, public.ruta_de_mi_empresa(), public.consentimientos_paciente, public.fn_actualizar_saldo_presupuesto(), public.fn_actualizar_total_presupuesto(), public.odontograma_registros, public.odontologia_precios, public.paciente_anamnesis (+6 more)
 
 ### Community 77 - "esquema.ts"
-Cohesion: 0.47
-Nodes (7): avisarEsquemaFaltante(), ErrorSupabase, esColumnaInexistente(), esTablaInexistente(), faltaEnElEsquema(), _resetAvisosEsquema(), yaAvisado
+Cohesion: 0.42
+Nodes (8): actualizarEmpresa(), avisarEsquemaFaltante(), ErrorSupabase, esColumnaInexistente(), esTablaInexistente(), faltaEnElEsquema(), _resetAvisosEsquema(), yaAvisado
 
 ### Community 78 - "empresas.ts"
-Cohesion: 0.15
-Nodes (19): actualizarEmpresaPorId(), ActualizarEmpresaPorIdInput, clave, darAdministrador(), entrarAEmpresa(), faltaMigracionIngreso(), IngresoDueno, limpiarMarcaYCambiarA() (+11 more)
+Cohesion: 0.18
+Nodes (14): ActualizarEmpresaPorIdInput, clave, darAdministrador(), entrarAEmpresa(), faltaMigracionIngreso(), IngresoDueno, limpiarMarcaYCambiarA(), listarEmpresas() (+6 more)
 
-### Community 79 - "security.ts"
-Cohesion: 0.36
-Nodes (5): DEV_MODE, requireSanitizedValue(), sanitizeIdentifier(), sanitizeMultilineText(), sanitizeOptionalText()
+### Community 79 - "respaldo-imagenes.test.ts"
+Cohesion: 0.40
+Nodes (3): paciente, ROTAS, TABLAS
 
 ### Community 80 - "build"
 Cohesion: 0.17
 Nodes (12): build, appId, directories, files, nsis, productName, win, output (+4 more)
-
-### Community 81 - "sheet.tsx"
-Cohesion: 0.26
-Nodes (9): Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay(), SheetPortal(), SheetTitle() (+1 more)
 
 ### Community 82 - "Instalar el sistema para un consultorio nuevo"
 Cohesion: 0.18
 Nodes (10): Instalar el sistema para un consultorio nuevo, Mantenimiento: cuando se agregan cambios a la base, Paso 1 — Crear la base de datos, Paso 2 — Instalar las tablas, Paso 3 — Cerrar el registro público, Paso 4 — Crear la cuenta del administrador, Paso 5 — Publicar la función que crea usuarios, Paso 6 — Anotar los datos de conexión (+2 more)
 
 ### Community 83 - "armar-instalacion.mjs"
-Cohesion: 0.09
-Nodes (15): vitest@^1.1.0, vitest, carpeta, destino, existentes, ORDEN, partes, raiz (+7 more)
+Cohesion: 0.12
+Nodes (12): carpeta, destino, existentes, ORDEN, partes, raiz, sinClasificar, SOLO_MOVA_DENT (+4 more)
 
 ### Community 84 - "@testing-library/react"
-Cohesion: 0.40
-Nodes (5): @testing-library/react@^14.1.2, @testing-library/react, ProtectedRoute(), authState, liquidacionesComo()
+Cohesion: 0.25
+Nodes (7): @testing-library/react@^14.1.2, @testing-library/react, ProtectedRoute(), authState, liquidacionesComo(), crear, imprimir
 
-### Community 85 - "navigation-menu.tsx"
-Cohesion: 0.14
-Nodes (16): class-variance-authority@^0.7.1, class-variance-authority, NavigationMenu(), NavigationMenuContent(), NavigationMenuIndicator(), NavigationMenuItem(), NavigationMenuLink(), NavigationMenuList() (+8 more)
+### Community 85 - "react"
+Cohesion: 0.06
+Nodes (21): class-variance-authority, react, AlertTitle(), Checkbox(), HoverCardContent(), Progress(), ResizableHandle(), ResizablePanelGroup() (+13 more)
 
 ### Community 86 - "public.pagos_presupuesto"
 Cohesion: 0.33
@@ -495,20 +488,12 @@ Cohesion: 0.18
 Nodes (4): CORS, ROLES_VALIDOS, CORS, CORS
 
 ### Community 89 - "traerTodo"
-Cohesion: 0.29
-Nodes (5): fetchAusencias(), fetchPresupuestos(), fetchPacientes(), FILAS_POR_TANDA, traerTodo()
+Cohesion: 0.40
+Nodes (3): fetchAusencias(), FILAS_POR_TANDA, traerTodo()
 
 ### Community 90 - "base_schema.sql"
 Cohesion: 0.50
 Nodes (7): public.ausencias_medicos, public.citas, public.clinicas, public.especialidades, public.horarios_medicos, public.medicos, public.pacientes
-
-### Community 91 - "AGENTS.md — Reglas y Memoria del Proyecto Sanidad ISEPOL"
-Cohesion: 0.33
-Nodes (5): AGENTS.md — Reglas y Memoria del Proyecto Sanidad ISEPOL, Impresión y Exportación a PDF, Regla de Confidencialidad Gineco-Obstétrica, Roles y Matriz de Permisos Sanitarios, Suscripciones en Tiempo Real (Supabase Realtime)
-
-### Community 92 - "use-install-pwa.tsx"
-Cohesion: 0.67
-Nodes (3): BeforeInstallPromptEvent, InstallPWAPrompt(), useInstallPWA()
 
 ### Community 95 - "cobros.ts"
 Cohesion: 0.60
@@ -532,23 +517,23 @@ Nodes (10): { app, BrowserWindow, shell }, esDesarrollo, path, { contextBridge }
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `RFC-4122`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 635 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 636 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `Button`, `Citas.tsx`, `header.tsx`, `cn`, `ui/sidebar.tsx`, `hooks/use-toast.ts`, `Odontograma.tsx`, `Usuarios.tsx`, `Reportes.tsx`, `main.tsx`, `alert-dialog.tsx`, `auth-context.tsx`, `App.tsx`, `devDependencies`, `CefalometriaEditor.tsx`, `ModalEditarEmpresa.tsx`, `menubar.tsx`, `@tanstack/react-query`, `dependencies`, `carousel.tsx`, `cita-form.tsx`, `form.tsx`, `drawer.tsx`, `empresa.ts`, `swal.tsx`, `Liquidaciones.tsx`, `ErrorBoundary.tsx`, `context-menu.tsx`, `CasoDetalleView.tsx`, `lazy-load.tsx`, `virtualized-list.tsx`, `use-intersection-observer.ts`, `PanelBoltonNance.tsx`, `FichaPaciente.tsx`, `sheet.tsx`, `navigation-menu.tsx`, `use-install-pwa.tsx`, `use-throttle.ts`?**
-  _High betweenness centrality (0.146) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `empresa.ts`, `Citas.tsx`, `dropdown-menu.tsx`, `cn`, `ui/sidebar.tsx`, `hooks/use-toast.ts`, `Odontograma.tsx`, `Usuarios.tsx`, `lucide-react`, `Mantenimiento.tsx`, `main.tsx`, `alert-dialog.tsx`, `auth-context.tsx`, `supabase.ts`, `App.tsx`, `devDependencies`, `CefalometriaEditor.tsx`, `ModalEditarEmpresa.tsx`, `menubar.tsx`, `header.tsx`, `PerfilUsuario.tsx`, `dependencies`, `carousel.tsx`, `cita-form.tsx`, `form.tsx`, `drawer.tsx`, `Reportes.tsx`, `ErrorBoundary.tsx`, `context-menu.tsx`, `CasoDetalleView.tsx`, `lazy-load.tsx`, `virtualized-list.tsx`, `respaldo.ts`, `date-picker.tsx`, `clinica.ts`, `DatosConsultorio.tsx`, `PanelBoltonNance.tsx`, `Button`, `@testing-library/react`?**
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
 - **What connects `RFC-4122` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `header.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06784260515603799 - nodes in this community are weakly interconnected._
-- **Why does `cn()` connect `cn` to `Button`, `Citas.tsx`, `header.tsx`, `ui/sidebar.tsx`, `hooks/use-toast.ts`, `Odontograma.tsx`, `Usuarios.tsx`, `react`, `Reportes.tsx`, `alert-dialog.tsx`, `CefalometriaEditor.tsx`, `ModalEditarEmpresa.tsx`, `menubar.tsx`, `carousel.tsx`, `cita-form.tsx`, `form.tsx`, `drawer.tsx`, `skeleton-dashboard.tsx`, `context-menu.tsx`, `FichaPaciente.tsx`, `sheet.tsx`, `navigation-menu.tsx`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+- **Should `Citas.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.058385093167701865 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `Citas.tsx`, `dropdown-menu.tsx`, `ui/sidebar.tsx`, `hooks/use-toast.ts`, `lucide-react`, `alert-dialog.tsx`, `CefalometriaEditor.tsx`, `ModalEditarEmpresa.tsx`, `menubar.tsx`, `header.tsx`, `carousel.tsx`, `cita-form.tsx`, `form.tsx`, `drawer.tsx`, `Reportes.tsx`, `skeleton-dashboard.tsx`, `context-menu.tsx`, `date-picker.tsx`, `Button`, `react`?**
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
+- **Should `dropdown-menu.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.1330049261083744 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `lucide-react` to `empresa.ts`, `Citas.tsx`, `dropdown-menu.tsx`, `cn`, `ui/sidebar.tsx`, `hooks/use-toast.ts`, `Odontograma.tsx`, `Usuarios.tsx`, `Mantenimiento.tsx`, `alert-dialog.tsx`, `supabase.ts`, `devDependencies`, `CefalometriaEditor.tsx`, `ModalEditarEmpresa.tsx`, `menubar.tsx`, `header.tsx`, `PerfilUsuario.tsx`, `dependencies`, `carousel.tsx`, `cita-form.tsx`, `Reportes.tsx`, `ErrorBoundary.tsx`, `context-menu.tsx`, `CasoDetalleView.tsx`, `respaldo.ts`, `date-picker.tsx`, `DatosConsultorio.tsx`, `Button`, `react`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `periodontograma.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.14619883040935672 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `ModalEditarEmpresa.tsx` to `Button`, `Citas.tsx`, `header.tsx`, `cn`, `ui/sidebar.tsx`, `hooks/use-toast.ts`, `Odontograma.tsx`, `Usuarios.tsx`, `react`, `Reportes.tsx`, `alert-dialog.tsx`, `App.tsx`, `devDependencies`, `CefalometriaEditor.tsx`, `menubar.tsx`, `dependencies`, `carousel.tsx`, `cita-form.tsx`, `empresa.ts`, `Liquidaciones.tsx`, `ErrorBoundary.tsx`, `context-menu.tsx`, `CasoDetalleView.tsx`, `FichaPaciente.tsx`, `sheet.tsx`, `navigation-menu.tsx`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
-- **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.07053140096618357 - nodes in this community are weakly interconnected._

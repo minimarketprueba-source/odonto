@@ -201,6 +201,43 @@ export function detectarPuntosVisionLocal(
   return detectarContornoAnatomicoEnCanvas(img, esFrontal);
 }
 
+export interface ZonaMascara {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Rectángulos de privacidad (franja superior con nombre/CI/fecha, esquina
+ * inferior izquierda con logo de clínica y esquina inferior derecha con foto)
+ * calculados solo sobre la copia temporal enviada a Gemini.
+ */
+export function calcularZonasMascaraPrivacidad(w: number, h: number): ZonaMascara[] {
+  const ancho = Math.max(1, Math.round(w));
+  const alto = Math.max(1, Math.round(h));
+  const yInfIzq = Math.round(alto * 0.84);
+  const xInfDer = Math.round(ancho * 0.78);
+  const yInfDer = Math.round(alto * 0.82);
+
+  return [
+    { x: 0, y: 0, w: ancho, h: Math.round(alto * 0.13) },
+    { x: 0, y: yInfIzq, w: Math.round(ancho * 0.22), h: alto - yInfIzq },
+    { x: xInfDer, y: yInfDer, w: ancho - xInfDer, h: alto - yInfDer },
+  ];
+}
+
+export function aplicarMascaraPrivacidadEnCanvas(
+  ctx: Pick<CanvasRenderingContext2D, 'fillStyle' | 'fillRect'>,
+  w: number,
+  h: number
+): void {
+  ctx.fillStyle = '#000000';
+  for (const zona of calcularZonasMascaraPrivacidad(w, h)) {
+    ctx.fillRect(zona.x, zona.y, zona.w, zona.h);
+  }
+}
+
 function convertirImagenABase64(img: HTMLImageElement, ladoMax = 1024): string | null {
   try {
     const w = img.naturalWidth || 1005;
@@ -212,6 +249,9 @@ function convertirImagenABase64(img: HTMLImageElement, ladoMax = 1024): string |
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    if (typeof ctx.fillRect === 'function') {
+      aplicarMascaraPrivacidadEnCanvas(ctx, canvas.width, canvas.height);
+    }
     const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
     const coma = dataUrl.indexOf(',');
     return coma >= 0 ? dataUrl.slice(coma + 1) : null;
@@ -275,6 +315,7 @@ export async function detectarPuntosConIA(
         'Localiza los hitos anatómicos en esta telerradiografía lateral de cráneo.',
         'Devuelve ÚNICAMENTE un objeto JSON válido donde cada clave sea el ID del hito y el valor sea {"x": numero_0_a_1000, "y": numero_0_a_1000} en coordenadas normalizadas (0=izquierda/arriba, 1000=derecha/abajo).',
         'Claves requeridas: S, N, SOr, Po, Or, Pt, Ba, ANS, PNS, A, B, PM, Pog, Gn, Me, Go, Ar, Co, R1, R2, R3, R4, U1I, U1A, L1I, L1A, U6C, U6D, L6C, L6D, G_b, Na_b, Pn, Sn, A_b, UL, Em, LL, B_b, Pog_b, Me_b.',
+        'Ignora las franjas negras de privacidad en el borde superior y las esquinas inferiores.',
       ].join(' ');
 
       const resServidor = await llamarGeminiServidor({
