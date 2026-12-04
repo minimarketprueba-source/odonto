@@ -21,6 +21,7 @@ import {
   type MedicoAdmin,
 } from "@/api/mantenimiento";
 import { DatosConsultorio } from "@/components/mantenimiento/DatosConsultorio";
+import { CopiaSeguridad } from "@/components/mantenimiento/CopiaSeguridad";
 
 const MEDICO_VACIO = {
   nombres: "", apellidos: "", documento: "", email: "", telefono: "",
@@ -158,6 +159,9 @@ export default function Mantenimiento() {
 
           <TabsContent value="consultorio" className="py-4">
             <DatosConsultorio />
+            <div className="mt-4">
+              <CopiaSeguridad />
+            </div>
           </TabsContent>
 
           <TabsContent value="medicos" className="space-y-3 py-3">

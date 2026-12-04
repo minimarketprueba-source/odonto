@@ -439,8 +439,9 @@ eligió conservar ese enfoque y corregir los problemas (opción A):
   funciones (comentado en el código): si cambia en `multiempresa.sql`,
   cambiarla también acá. Mismo orden de desempate que `mi_clinica_id()`.
 - `create-user` además rechaza que el dueño se sume a sí mismo.
-- **Commiteadas pero NO publicadas en Supabase**: hay que pegarlas en el panel
-  (Edge Functions → cada una → Edit → pegar → Deploy).
+- **Publicadas el 2026-12-04** (versión 2) por la API de administración de
+  Supabase, con `verify_jwt: true`:
+  `POST /v1/projects/<ref>/functions/deploy?slug=<nombre>`.
 
 ## Cefalometría (revisado el 2026-09-30)
 
@@ -470,6 +471,15 @@ tabla, la pantalla lo dice. Otras decisiones:
 - **Editor y experiencia de uso** (`src/components/cefalometria/CefalometriaEditor.tsx`): lupa en vivo `2.8×`, autoguardado al ejecutar **Autodigitalizar IA** o **Limpiar trazado**, barra superior organizada en dos filas (`Cambiar imagen`, `Limpiar trazado`, `Eliminar registro`), modo pantalla completa **Solo Rayos X** (`Esc` para salir) y protección de trazados manuales al recargar imagen.
 - **Compatibilidad Vercel / CORS / CSP**: conversión automática de URLs firmadas remotas de Supabase a `blob:` *same-origin* en `CefalometriaEditor.tsx` (con `revokeObjectURL` al desmontar), `crossOrigin="anonymous"` en `CasoDetalleView.tsx` y en la lupa SVG para evitar contaminación del `<canvas>`, y `https://generativelanguage.googleapis.com` habilitado en `connect-src` en `vercel.json` y `vite.config.ts`.
 - **Pruebas**: 26 pruebas en `src/lib/__tests__/cefalometria-calculos.test.ts` + 4 en `src/components/cefalometria/__tests__/CefalometriaEditor.test.tsx`.
+
+## Copia de seguridad (2026-12-04)
+
+Mantenimiento → Consultorio → **Descargar copia** (solo admin): zip con CSV de
+pacientes, presupuestos, procedimientos y pagos de la empresa activa
+(`src/lib/respaldo.ts`). Es todo o nada. **No** incluye odontograma, historia
+clínica, recetas ni imágenes, y no hay pantalla para restaurar.
+Las listas grandes se traen con `traerTodo` (`src/lib/paginar.ts`): Supabase
+corta en 1.000 filas sin avisar.
 
 ## Los logos
 
