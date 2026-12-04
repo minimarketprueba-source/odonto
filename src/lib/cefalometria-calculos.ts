@@ -3403,14 +3403,87 @@ export interface ContornoAnatomicoSvg {
   color: string;
   grosor?: number;
   fill?: string;
-  /** Solo en las líneas que se pueden corregir a mano: puntos por donde pasa. */
+  /** Puntos que definen la línea; es lo que se guarda al corregirla a mano. */
   nodos?: CoordenadaPunto[];
+  /** `true` si los nodos son vértices y tiradores de una curva (no solo puntos de paso). */
+  bezier?: boolean;
   /** Suavizado de la curva que pasa por los nodos. */
   tension?: number;
 }
 
-/** Líneas que se pueden corregir a mano: perfil y mandíbula (con la sínfisis). */
-export const CONTORNOS_EDITABLES = ['perfil_blando', 'perfil_blando_inf', 'mandibula', 'sinfisis'];
+/** Las líneas se corrigen a mano por grupos: todos los puntitos juntos taparían la placa. */
+export const GRUPOS_DE_LINEAS = [
+  {
+    id: 'perfil',
+    nombre: 'Perfil y mandíbula',
+    contornos: ['perfil_blando', 'perfil_blando_inf', 'comisura_labial', 'mandibula', 'sinfisis'],
+  },
+  {
+    id: 'craneo',
+    nombre: 'Base del cráneo',
+    contornos: [
+      'esfenoides_silla',
+      'base_craneal_ant_2',
+      'base_craneal_ant_3',
+      'frente_craneal',
+      'porion',
+      'fisura_pterigomaxilar',
+    ],
+  },
+  { id: 'orbita', nombre: 'Órbita y nariz', contornos: ['orbita', 'hueso_nasal'] },
+  { id: 'maxilar', nombre: 'Maxilar', contornos: ['maxilar'] },
+  {
+    id: 'dientes',
+    nombre: 'Dientes',
+    contornos: ['incisivo_sup', 'incisivo_inf', 'molar_sup', 'molar_inf'],
+  },
+];
+
+/** Todos los vértices y puntos de control de un path hecho de `M` y `C`: 3·tramos + 1. */
+function puntosDeCurva(d: string): CoordenadaPunto[] {
+  const n = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const pts: CoordenadaPunto[] = [];
+  for (let i = 0; i + 1 < n.length; i += 2) pts.push({ x: n[i], y: n[i + 1] });
+  return pts;
+}
+
+function curvaDesdePuntos(pts: CoordenadaPunto[], cerrada: boolean): string {
+  const t = (p: CoordenadaPunto) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  const cmds = [`M ${t(pts[0])}`];
+  for (let i = 1; i + 2 < pts.length; i += 3) {
+    cmds.push(`C ${t(pts[i])}, ${t(pts[i + 1])}, ${t(pts[i + 2])}`);
+  }
+  if (cerrada) cmds.push('Z');
+  return cmds.join(' ');
+}
+
+/** Qué posiciones de `nodos` llevan un puntito para arrastrar. */
+export function indicesArrastrables(c: ContornoAnatomicoSvg): number[] {
+  const todos = (c.nodos ?? []).map((_, i) => i);
+  if (!c.bezier) return todos;
+  // En una figura cerrada el último vértice es el primero: un solo puntito.
+  const cerrada = c.d.endsWith('Z');
+  return todos.filter((i) => i % 3 === 0 && !(cerrada && i === todos.length - 1));
+}
+
+/** Los nodos que quedan al llevar el puntito `indice` hasta `destino`. */
+export function moverNodoDeContorno(
+  c: ContornoAnatomicoSvg,
+  base: CoordenadaPunto[],
+  indice: number,
+  destino: CoordenadaPunto
+): CoordenadaPunto[] {
+  if (!c.bezier) return base.map((p, i) => (i === indice ? destino : p));
+  // Se mueve el vértice con sus dos tiradores, así la curva no se quiebra.
+  const dx = destino.x - base[indice].x;
+  const dy = destino.y - base[indice].y;
+  const mover = new Set([indice - 1, indice, indice + 1]);
+  if (c.d.endsWith('Z') && indice === 0) {
+    mover.add(base.length - 1);
+    mover.add(base.length - 2);
+  }
+  return base.map((p, i) => (mover.has(i) ? { x: p.x + dx, y: p.y + dy } : p));
+}
 
 const U1_SVG_PATH =
   'M3.7,20.4c0,0-0.9,18.6-2.5,24.2c-1.4,3.8-0.7,5.9,1.9,8.3c3.5,4.4,5.1,6.2,5.6,13.9c0.5,7.7,3.4,9.9,7.3,3.4 s8.5-20,7.9-25.3c-0.2-3.7-1.7-4.7-2.2-9.6C21.3,30.6,9.3-30,3.7,20.4z';
@@ -4169,7 +4242,13 @@ export function generarContornosAnatomicosSvg(
   // Lo corregido a mano manda sobre la plantilla.
   return contornos.map((c) => {
     const propios = ajustes?.[c.id];
-    if (!c.nodos || !propios || propios.length < 2) return c;
-    return { ...c, nodos: propios, d: curvaSuaveSvg(propios, c.tension) };
+    if (c.nodos) {
+      if (!propios || propios.length < 2) return c;
+      return { ...c, nodos: propios, d: curvaSuaveSvg(propios, c.tension) };
+    }
+    const nodos = puntosDeCurva(c.d);
+    // Si la forma cambió de cantidad de tramos, la corrección vieja no encaja.
+    if (propios?.length !== nodos.length) return { ...c, nodos, bezier: true };
+    return { ...c, nodos: propios, bezier: true, d: curvaDesdePuntos(propios, c.d.endsWith('Z')) };
   });
 }

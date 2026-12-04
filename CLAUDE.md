@@ -488,11 +488,11 @@ corta en 1.000 filas sin avisar.
 
 Los contornos son **plantillas estiradas entre los puntos**, no lo que se ve en
 la placa. Se decidió no seguir retocando números del detector: botón **Ajustar
-líneas** para arrastrar perfil, mandíbula y sínfisis (`CONTORNOS_EDITABLES`). Se
+líneas** para arrastrar cualquier línea, por grupos (`GRUPOS_DE_LINEAS`). Se
 guarda en `calibracion.contornos` (sin migración). Una línea corregida deja de
 seguir a los puntos; rehacer el trazado la descarta, previa confirmación.
-Pendiente si el usuario quiere: base craneal, órbita, maxilar y dientes. El
-editor usa solo eventos de mouse (no se arrastra con el dedo).
+El usuario quiere que **Autodigitalizar** deje todo bien solo: el detector
+actual no lo logra (ver arriba). El editor usa solo eventos de mouse.
 
 ## Los logos
 

@@ -13,7 +13,9 @@ import {
   alinearPlantillaASNaMe,
   detectarPuntosEnRadiografia,
   generarContornosAnatomicosSvg,
-  CONTORNOS_EDITABLES,
+  GRUPOS_DE_LINEAS,
+  indicesArrastrables,
+  moverNodoDeContorno,
   generarPlantillaCanonica,
   generarPlantillaWebCeph,
 } from '@/lib/cefalometria-calculos';
@@ -401,17 +403,19 @@ export function CefalometriaEditor({
 
   // Corrección a mano de las líneas (perfil y mandíbula).
   const [nodoArrastrado, setNodoArrastrado] = useState<{ id: string; indice: number } | null>(null);
-  const lineasEditables = contornosAnatomicos.filter(
-    (c) => CONTORNOS_EDITABLES.includes(c.id) && c.nodos
-  );
+  const [grupoLineas, setGrupoLineas] = useState(GRUPOS_DE_LINEAS[0].id);
+  const idsDelGrupo = GRUPOS_DE_LINEAS.find((g) => g.id === grupoLineas)?.contornos ?? [];
+  const lineasEditables = contornosAnatomicos.filter((c) => idsDelGrupo.includes(c.id) && c.nodos);
   const hayLineasAjustadas = Object.keys(calibracion.contornos ?? {}).length > 0;
 
   const moverNodo = (id: string, indice: number, coords: { x: number; y: number }) => {
-    const actuales = contornosAnatomicos.find((c) => c.id === id)?.nodos;
-    if (!actuales) return;
+    const contorno = contornosAnatomicos.find((c) => c.id === id);
+    if (!contorno?.nodos) return;
+    const actuales = contorno.nodos;
     setCalibracion((prev) => {
-      const base = prev.contornos?.[id] ?? actuales;
-      const nodos = base.map((n, i) => (i === indice ? coords : { x: n.x, y: n.y }));
+      const guardados = prev.contornos?.[id];
+      const base = guardados?.length === actuales.length ? guardados : actuales;
+      const nodos = moverNodoDeContorno(contorno, base, indice, coords);
       return { ...prev, contornos: { ...prev.contornos, [id]: nodos } };
     });
     setGuardadoStatus('cambios');
@@ -441,7 +445,7 @@ export function CefalometriaEditor({
     const { isConfirmed } = await showSwal({
       icon: 'warning',
       title: '¿Volver a las líneas automáticas?',
-      text: 'Se descartan las correcciones hechas a mano en el perfil y la mandíbula. Los puntos no cambian.',
+      text: 'Se descartan las correcciones hechas a mano en todas las líneas. Los puntos no cambian.',
       showCancelButton: true,
       confirmButtonText: 'Volver a automáticas',
       cancelButtonText: 'Cancelar',
@@ -1157,13 +1161,25 @@ export function CefalometriaEditor({
                       ? 'border-amber-400 bg-amber-500 text-slate-950 hover:bg-amber-400'
                       : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700'
                   }`}
-                  title="Corregir a mano el perfil y la mandíbula"
+                  title="Corregir a mano las líneas del trazado"
                 >
                   {ajustandoLineas ? 'Terminar ajuste' : 'Ajustar líneas'}
                 </Button>
               )}
               {ajustandoLineas && (
                 <>
+                  <select
+                    aria-label="Líneas a corregir"
+                    value={grupoLineas}
+                    onChange={(e) => setGrupoLineas(e.target.value)}
+                    className="h-7 rounded-md border border-amber-400 bg-slate-900 px-2 text-[11px] text-white"
+                  >
+                    {GRUPOS_DE_LINEAS.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.nombre}
+                      </option>
+                    ))}
+                  </select>
                   {hayLineasAjustadas && (
                     <Button
                       size="sm"
@@ -1936,12 +1952,12 @@ export function CefalometriaEditor({
               {/* Puntitos de las líneas editables (por encima de todo) */}
               {ajustandoLineas &&
                 lineasEditables.map((c) =>
-                  c.nodos!.map((n, indice) => (
+                  indicesArrastrables(c).map((indice) => (
                     <circle
                       key={`${c.id}-${indice}`}
                       data-nodo={`${c.id}:${indice}`}
-                      cx={n.x}
-                      cy={n.y}
+                      cx={c.nodos![indice].x}
+                      cy={c.nodos![indice].y}
                       r={5 / Math.sqrt(zoom)}
                       fill="#facc15"
                       fillOpacity={0.55}

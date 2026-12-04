@@ -10,6 +10,10 @@ import {
   calcularSintesisRicketts,
   detectarContornoAnatomicoEnCanvas,
   generarContornosAnatomicosSvg,
+  generarPlantillaWebCeph,
+  GRUPOS_DE_LINEAS,
+  indicesArrastrables,
+  moverNodoDeContorno,
   generarPlantillaCanonica,
 } from '../cefalometria-calculos';
 import {
@@ -649,5 +653,34 @@ describe('análisis de Ricketts', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe('corrección a mano de las líneas', () => {
+  const puntos = generarPlantillaWebCeph(1005, 803, false);
+  const lineas = generarContornosAnatomicosSvg(puntos);
+
+  it('todas las líneas del trazado pertenecen a un grupo y se pueden corregir', () => {
+    const agrupadas = GRUPOS_DE_LINEAS.flatMap((g) => g.contornos);
+    for (const c of lineas) {
+      expect(agrupadas).toContain(c.id);
+      expect(indicesArrastrables(c).length).toBeGreaterThan(1);
+    }
+  });
+
+  it('guardar los nodos sin moverlos no cambia la forma', () => {
+    const iguales = Object.fromEntries(lineas.filter((c) => c.bezier).map((c) => [c.id, c.nodos!]));
+    for (const c of generarContornosAnatomicosSvg(puntos, iguales)) {
+      const original = lineas.find((l) => l.id === c.id)!;
+      expect(c.d).toBe(original.d);
+    }
+  });
+
+  it('en un diente cerrado, mover el primer puntito no abre la figura', () => {
+    const diente = lineas.find((c) => c.id === 'incisivo_sup')!;
+    const inicio = diente.nodos![0];
+    const movidos = moverNodoDeContorno(diente, diente.nodos!, 0, { x: inicio.x + 20, y: inicio.y });
+    expect(movidos[movidos.length - 1].x).toBeCloseTo(diente.nodos![diente.nodos!.length - 1].x + 20);
+    expect(movidos[0].x).toBeCloseTo(inicio.x + 20);
   });
 });
