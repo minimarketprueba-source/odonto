@@ -3403,7 +3403,14 @@ export interface ContornoAnatomicoSvg {
   color: string;
   grosor?: number;
   fill?: string;
+  /** Solo en las líneas que se pueden corregir a mano: puntos por donde pasa. */
+  nodos?: CoordenadaPunto[];
+  /** Suavizado de la curva que pasa por los nodos. */
+  tension?: number;
 }
+
+/** Líneas que se pueden corregir a mano: perfil y mandíbula (con la sínfisis). */
+export const CONTORNOS_EDITABLES = ['perfil_blando', 'perfil_blando_inf', 'mandibula', 'sinfisis'];
 
 const U1_SVG_PATH =
   'M3.7,20.4c0,0-0.9,18.6-2.5,24.2c-1.4,3.8-0.7,5.9,1.9,8.3c3.5,4.4,5.1,6.2,5.6,13.9c0.5,7.7,3.4,9.9,7.3,3.4 s8.5-20,7.9-25.3c-0.2-3.7-1.7-4.7-2.2-9.6C21.3,30.6,9.3-30,3.7,20.4z';
@@ -3685,7 +3692,8 @@ function curvaSuaveSvg(pts: CoordenadaPunto[], tension = 0.5, cerrada = false): 
  * a partir de los 41 hitos cefalométricos marcados.
  */
 export function generarContornosAnatomicosSvg(
-  puntos: PuntosCefalometricosMap
+  puntos: PuntosCefalometricosMap,
+  ajustes?: Record<string, CoordenadaPunto[]>
 ): ContornoAnatomicoSvg[] {
   const contornos: ContornoAnatomicoSvg[] = [];
   const mirror = sentidoPerfil(puntos) === -1;
@@ -3906,6 +3914,8 @@ export function generarContornosAnatomicosSvg(
       contornos.push({
         id: 'sinfisis',
         d: curvaSuaveSvg(symPts, 0.5),
+        nodos: symPts,
+        tension: 0.5,
         color: azulWebCeph,
         grosor: 1.6,
       });
@@ -3947,6 +3957,8 @@ export function generarContornosAnatomicosSvg(
       contornos.push({
         id: 'mandibula',
         d: curvaSuaveSvg(mandPts, 0.5),
+        nodos: mandPts,
+        tension: 0.5,
         color: azulWebCeph,
         grosor: 1.65,
       });
@@ -3986,6 +3998,8 @@ export function generarContornosAnatomicosSvg(
       contornos.push({
         id: 'perfil_blando',
         d: curvaSuaveSvg(supPts, 0.45),
+        nodos: supPts,
+        tension: 0.45,
         color: azulWebCeph,
         grosor: 1.7,
       });
@@ -4008,6 +4022,8 @@ export function generarContornosAnatomicosSvg(
       contornos.push({
         id: 'perfil_blando',
         d: curvaSuaveSvg(fallbackPerfil, 0.55),
+        nodos: fallbackPerfil,
+        tension: 0.55,
         color: azulWebCeph,
         grosor: 1.7,
       });
@@ -4044,6 +4060,8 @@ export function generarContornosAnatomicosSvg(
       contornos.push({
         id: 'perfil_blando_inf',
         d: curvaSuaveSvg(infPts, 0.45),
+        nodos: infPts,
+        tension: 0.45,
         color: azulWebCeph,
         grosor: 1.7,
       });
@@ -4148,5 +4166,10 @@ export function generarContornosAnatomicosSvg(
     }
   }
 
-  return contornos;
+  // Lo corregido a mano manda sobre la plantilla.
+  return contornos.map((c) => {
+    const propios = ajustes?.[c.id];
+    if (!c.nodos || !propios || propios.length < 2) return c;
+    return { ...c, nodos: propios, d: curvaSuaveSvg(propios, c.tension) };
+  });
 }

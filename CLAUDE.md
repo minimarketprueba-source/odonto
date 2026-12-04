@@ -484,6 +484,16 @@ consentimientos, citas ni trazados, y no hay pantalla para restaurar.
 Las listas grandes se traen con `traerTodo` (`src/lib/paginar.ts`): Supabase
 corta en 1.000 filas sin avisar.
 
+## Cefalometría: líneas corregibles a mano (2026-12-04)
+
+Los contornos son **plantillas estiradas entre los puntos**, no lo que se ve en
+la placa. Se decidió no seguir retocando números del detector: botón **Ajustar
+líneas** para arrastrar perfil, mandíbula y sínfisis (`CONTORNOS_EDITABLES`). Se
+guarda en `calibracion.contornos` (sin migración). Una línea corregida deja de
+seguir a los puntos; rehacer el trazado la descarta, previa confirmación.
+Pendiente si el usuario quiere: base craneal, órbita, maxilar y dientes. El
+editor usa solo eventos de mouse (no se arrastra con el dedo).
+
 ## Los logos
 
 | Archivo | Para qué | Dónde se usa |

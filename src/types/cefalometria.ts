@@ -52,6 +52,11 @@ export interface CalibracionRegla {
   pixelesPorMm?: number;
   bolton?: DatosBolton;
   nance?: DatosNance;
+  /**
+   * Líneas corregidas a mano: id del contorno → puntitos por donde pasa. Va en
+   * `calibracion` porque esa columna (JSON) ya existe en todas las bases.
+   */
+  contornos?: Record<string, CoordenadaPunto[]>;
 }
 
 export interface MedicionResultado {

@@ -13,6 +13,7 @@ import {
   alinearPlantillaASNaMe,
   detectarPuntosEnRadiografia,
   generarContornosAnatomicosSvg,
+  CONTORNOS_EDITABLES,
   generarPlantillaCanonica,
   generarPlantillaWebCeph,
 } from '@/lib/cefalometria-calculos';
@@ -203,6 +204,7 @@ export function CefalometriaEditor({
   );
   const [mostrarEtiquetas, setMostrarEtiquetas] = useState(true);
   const [mostrarContornos, setMostrarContornos] = useState(true);
+  const [ajustandoLineas, setAjustandoLineas] = useState(false);
   const [mostrarLineas, setMostrarLineas] = useState(false);
   const [lupaVisible, setLupaVisible] = useState(true);
   const [ocultarEdicion, setOcultarEdicion] = useState(false);
@@ -304,6 +306,8 @@ export function CefalometriaEditor({
     setFiltroTipoPunto('todos');
     setGuardadoStatus('guardado');
     setInformeIA(estudio.notas || '');
+    setAjustandoLineas(false);
+    setNodoArrastrado(null);
     setMetodoDeteccionIA(null);
     setPuntoActivoId(secuenciaRicketts.find((id) => !(estudio.puntos || {})[id]) ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -333,7 +337,8 @@ export function CefalometriaEditor({
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         const tag = (e.target as HTMLElement | null)?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (historialPuntos.length > 0) {
+        // Ajustando líneas, Ctrl+Z no debe borrar puntos que no se están viendo.
+        if (!ajustandoLineas && historialPuntos.length > 0) {
           e.preventDefault();
           deshacerUltimoPunto();
         }
@@ -341,7 +346,7 @@ export function CefalometriaEditor({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [historialPuntos.length, deshacerUltimoPunto, ocultarEdicion]);
+  }, [historialPuntos.length, deshacerUltimoPunto, ocultarEdicion, ajustandoLineas]);
 
   // Listener nativo no-pasivo para zoom con Ctrl/Cmd + rueda sin advertencia de navegador
   useEffect(() => {
@@ -391,12 +396,64 @@ export function CefalometriaEditor({
 
   const contornosAnatomicos = useMemo(() => {
     if (esFrontal || !mostrarContornos) return [];
-    return generarContornosAnatomicosSvg(puntos);
-  }, [esFrontal, mostrarContornos, puntos]);
+    return generarContornosAnatomicosSvg(puntos, calibracion.contornos);
+  }, [esFrontal, mostrarContornos, puntos, calibracion.contornos]);
+
+  // Corrección a mano de las líneas (perfil y mandíbula).
+  const [nodoArrastrado, setNodoArrastrado] = useState<{ id: string; indice: number } | null>(null);
+  const lineasEditables = contornosAnatomicos.filter(
+    (c) => CONTORNOS_EDITABLES.includes(c.id) && c.nodos
+  );
+  const hayLineasAjustadas = Object.keys(calibracion.contornos ?? {}).length > 0;
+
+  const moverNodo = (id: string, indice: number, coords: { x: number; y: number }) => {
+    const actuales = contornosAnatomicos.find((c) => c.id === id)?.nodos;
+    if (!actuales) return;
+    setCalibracion((prev) => {
+      const base = prev.contornos?.[id] ?? actuales;
+      const nodos = base.map((n, i) => (i === indice ? coords : { x: n.x, y: n.y }));
+      return { ...prev, contornos: { ...prev.contornos, [id]: nodos } };
+    });
+    setGuardadoStatus('cambios');
+  };
+
+  /** Al rehacer el trazado, las líneas corregidas ya no corresponden. */
+  const sinAjustesDeLineas = (c: CalibracionRegla): CalibracionRegla => {
+    const copia = { ...c };
+    delete copia.contornos;
+    return copia;
+  };
+
+  const confirmarPerderLineas = async (): Promise<boolean> => {
+    if (!hayLineasAjustadas) return true;
+    const { isConfirmed } = await showSwal({
+      icon: 'warning',
+      title: '¿Descartar las líneas corregidas?',
+      text: 'Al rehacer el trazado se pierden las correcciones que hizo a mano en las líneas.',
+      showCancelButton: true,
+      confirmButtonText: 'Descartar y seguir',
+      cancelButtonText: 'Cancelar',
+    });
+    return isConfirmed;
+  };
+
+  const volverLineasAutomaticas = async () => {
+    const { isConfirmed } = await showSwal({
+      icon: 'warning',
+      title: '¿Volver a las líneas automáticas?',
+      text: 'Se descartan las correcciones hechas a mano en el perfil y la mandíbula. Los puntos no cambian.',
+      showCancelButton: true,
+      confirmButtonText: 'Volver a automáticas',
+      cancelButtonText: 'Cancelar',
+    });
+    if (!isConfirmed) return;
+    setCalibracion(sinAjustesDeLineas);
+    setGuardadoStatus('cambios');
+  };
 
   // Manejo de clic sobre el lienzo (colocar punto o calibración)
   const handleCanvasClick = (e: React.MouseEvent<SVGElement>) => {
-    if (isPanning || !srcImagen) return;
+    if (isPanning || !srcImagen || ajustandoLineas) return;
 
     const coords = getCoordenadaImagen(e.clientX, e.clientY);
     if (!coords) return;
@@ -499,6 +556,11 @@ export function CefalometriaEditor({
       return;
     }
 
+    if (nodoArrastrado) {
+      if (hoverCoords) moverNodo(nodoArrastrado.id, nodoArrastrado.indice, hoverCoords);
+      return;
+    }
+
     if (arrastrandoPuntoId) {
       const coords = getCoordenadaImagen(e.clientX, e.clientY);
       if (coords) {
@@ -549,6 +611,7 @@ export function CefalometriaEditor({
   // Fin de arrastre
   const handleMouseUp = () => {
     if (moviendoGuia) setMoviendoGuia(false);
+    if (nodoArrastrado) setNodoArrastrado(null);
     if (arrastrandoRegla) setArrastrandoRegla(null);
     if (arrastrandoPuntoId) {
       setArrastrandoPuntoId(null);
@@ -650,6 +713,7 @@ export function CefalometriaEditor({
     if (!isConfirmed) return;
     const calLimpia: CalibracionRegla = { distanciaRealMm: 10 };
     setPuntos({});
+    setAjustandoLineas(false);
     setHistorialPuntos([]);
     setPuntosAjustadosManual(new Set());
     setMetodoDeteccionIA(null);
@@ -667,11 +731,14 @@ export function CefalometriaEditor({
     }
   };
 
-  const handleIniciarDigitalizacion = () => {
+  const handleIniciarDigitalizacion = async () => {
     if (!srcImagen) {
       toast.warning('Cargue primero una radiografía para digitalizar.');
       return;
     }
+    if (!(await confirmarPerderLineas())) return;
+    setCalibracion(sinAjustesDeLineas);
+    setAjustandoLineas(false);
     setModoCalibracion(false);
     setModoMoverVista(false);
     setMostrarContornos(true);
@@ -724,6 +791,8 @@ export function CefalometriaEditor({
       if (!respuesta.isConfirmed && !respuesta.isDenied) return;
       usarGemini = respuesta.isConfirmed;
     }
+    if (!(await confirmarPerderLineas())) return;
+    setAjustandoLineas(false);
     setProcesandoIA(true);
     try {
       setModoCalibracion(false);
@@ -740,9 +809,10 @@ export function CefalometriaEditor({
       setPuntosAjustadosManual(new Set());
       setPuntoActivoId('');
       setPuntos(res.puntos);
+      setCalibracion(sinAjustesDeLineas);
       setMetodoDeteccionIA(res.metodo);
       try {
-        await persistirTrazado(res.puntos);
+        await persistirTrazado(res.puntos, sinAjustesDeLineas(calibracion));
         toast.success(`${res.detalle} Trazado guardado automáticamente.`);
       } catch {
         setGuardadoStatus('cambios');
@@ -797,7 +867,9 @@ export function CefalometriaEditor({
       confirmButtonText: 'Usar plantilla',
       cancelButtonText: 'Cancelar',
     });
-    if (!isConfirmed) return;
+    if (!isConfirmed || !(await confirmarPerderLineas())) return;
+    setCalibracion(sinAjustesDeLineas);
+    setAjustandoLineas(false);
     const sugeridos = imgRef.current
       ? detectarPuntosEnRadiografia(imgRef.current, esFrontal)
       : generarPlantillaWebCeph(imgDimensions.width, imgDimensions.height, esFrontal);
@@ -807,12 +879,14 @@ export function CefalometriaEditor({
     toast.info('Plantilla ajustada a la placa. Arrastre manualmente cualquier punto que necesite corregir.');
   };
 
-  const handleAlinearSNaMe = () => {
+  const handleAlinearSNaMe = async () => {
     if (esFrontal) return;
     if (!puntos.S || !puntos.N || !puntos.Me) {
       toast.warning('Marque primero S, Na y Me para alinear el resto de los puntos.');
       return;
     }
+    if (!(await confirmarPerderLineas())) return;
+    setCalibracion(sinAjustesDeLineas);
     const alineados = alinearPlantillaASNaMe(
       puntos,
       imgDimensions.width,
@@ -843,7 +917,7 @@ export function CefalometriaEditor({
     // Grosor proporcional al tamaño de la imagen, así se ve igual en papel.
     const k = Math.max(1, ancho / 800);
     if (!esFrontal && mostrarContornos && typeof Path2D !== 'undefined') {
-      generarContornosAnatomicosSvg(puntos).forEach((c) => {
+      generarContornosAnatomicosSvg(puntos, calibracion.contornos).forEach((c) => {
         const path = new Path2D(c.d);
         if (c.fill) {
           ctx.fillStyle = c.fill;
@@ -1066,6 +1140,46 @@ export function CefalometriaEditor({
                 >
                   Contornos
                 </Button>
+              )}
+              {!esFrontal && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  aria-pressed={ajustandoLineas}
+                  onClick={() => {
+                    setAjustandoLineas((v) => !v);
+                    setMostrarContornos(true);
+                    setModoCalibracion(false);
+                    setModoMoverVista(false);
+                  }}
+                  className={`h-7 px-2.5 text-[11px] ${
+                    ajustandoLineas
+                      ? 'border-amber-400 bg-amber-500 text-slate-950 hover:bg-amber-400'
+                      : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700'
+                  }`}
+                  title="Corregir a mano el perfil y la mandíbula"
+                >
+                  {ajustandoLineas ? 'Terminar ajuste' : 'Ajustar líneas'}
+                </Button>
+              )}
+              {ajustandoLineas && (
+                <>
+                  {hayLineasAjustadas && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={volverLineasAutomaticas}
+                      className="h-7 px-2.5 text-[11px] border-slate-700 bg-slate-800/80 text-slate-200"
+                    >
+                      Volver a automáticas
+                    </Button>
+                  )}
+                  <span className="text-[11px] text-amber-300" role="status">
+                    {lineasEditables.length
+                      ? 'Arrastre los círculos amarillos y luego presione Guardar Trazado.'
+                      : 'Primero marque los puntos o use Autodigitalizar.'}
+                  </span>
+                </>
               )}
 
               <Button
@@ -1397,7 +1511,7 @@ export function CefalometriaEditor({
           })()}
 
           {/* Asistente: qué punto toca, qué es y dónde buscarlo */}
-          {!ocultarEdicion && !modoCalibracion && srcImagen && guiaVisible && (() => {
+          {!ocultarEdicion && !modoCalibracion && srcImagen && guiaVisible && !ajustandoLineas && (() => {
             const def = catalogoPuntos.find((p) => p.id === puntoActivoId);
             const hechos = secuencia.filter((id) => puntos[id]).length;
             const posicion = def ? secuencia.indexOf(def.id) : -1;
@@ -1771,7 +1885,10 @@ export function CefalometriaEditor({
                       handleEliminarPunto(def.id);
                     }}
                     className="cursor-grab active:cursor-grabbing"
-                    style={{ pointerEvents: 'all' }}
+                    style={{
+                      pointerEvents: ajustandoLineas ? 'none' : 'all',
+                      opacity: ajustandoLineas ? 0.25 : 1,
+                    }}
                   >
                     {/* Anillo de punto activo o seleccionado */}
                     {esActivo && (
@@ -1815,6 +1932,30 @@ export function CefalometriaEditor({
                   </g>
                 );
               })}
+
+              {/* Puntitos de las líneas editables (por encima de todo) */}
+              {ajustandoLineas &&
+                lineasEditables.map((c) =>
+                  c.nodos!.map((n, indice) => (
+                    <circle
+                      key={`${c.id}-${indice}`}
+                      data-nodo={`${c.id}:${indice}`}
+                      cx={n.x}
+                      cy={n.y}
+                      r={5 / Math.sqrt(zoom)}
+                      fill="#facc15"
+                      fillOpacity={0.55}
+                      stroke="#facc15"
+                      strokeWidth={1.2 / Math.sqrt(zoom)}
+                      className="cursor-grab active:cursor-grabbing"
+                      onMouseDown={(e) => {
+                        if (e.button !== 0 || e.shiftKey || modoMoverVista) return;
+                        e.stopPropagation();
+                        setNodoArrastrado({ id: c.id, indice });
+                      }}
+                    />
+                  ))
+                )}
             </svg>
               </div>
             </div>

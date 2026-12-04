@@ -40,6 +40,40 @@ describe('CefalometriaEditor', () => {
     expect(superficie!.querySelector('circle[cx="400"][cy="420"]')).toBeInTheDocument();
   });
 
+  it('permite corregir a mano la mandíbula sin mover los puntos, y lo guarda', async () => {
+    const onGuardar = vi.fn();
+    const puntos = {
+      Me: { x: 500, y: 600 },
+      Go: { x: 300, y: 500 },
+      Co: { x: 280, y: 300 },
+      Ar: { x: 270, y: 330 },
+    };
+    const { container, getByRole } = render(
+      <CefalometriaEditor estudio={{ ...estudio, puntos }} onGuardar={onGuardar} />
+    );
+    const imagen = container.querySelector('img') as HTMLImageElement;
+    Object.defineProperty(imagen, 'getBoundingClientRect', {
+      value: () => ({ left: 0, top: 0, width: 800, height: 800 }),
+    });
+
+    fireEvent.click(getByRole('button', { name: 'Ajustar líneas' }));
+    const nodo = container.querySelector('circle[data-nodo="mandibula:1"]') as SVGCircleElement;
+    expect(nodo).not.toBeNull();
+    fireEvent.mouseDown(nodo, { button: 0 });
+    fireEvent.mouseMove(nodo, { clientX: 444, clientY: 555 });
+    fireEvent.mouseUp(nodo);
+
+    const movido = container.querySelector('circle[data-nodo="mandibula:1"]')!;
+    expect(movido.getAttribute('cx')).toBe('444');
+    expect(movido.getAttribute('cy')).toBe('555');
+
+    fireEvent.click(getByRole('button', { name: /Guardar Trazado/i }));
+    await waitFor(() => expect(onGuardar).toHaveBeenCalled());
+    const guardado = onGuardar.mock.calls[0][0] as EstudioCefalometrico;
+    expect(guardado.calibracion.contornos?.mandibula[1]).toEqual({ x: 444, y: 555 });
+    expect(guardado.puntos).toEqual(puntos);
+  });
+
   it('permite scroll bidireccional y redimensiona el lienzo al hacer zoom', () => {
     const { container, getByTitle } = render(<CefalometriaEditor estudio={estudio} onGuardar={vi.fn()} />);
     const scroller = container.querySelector('.overflow-auto');
