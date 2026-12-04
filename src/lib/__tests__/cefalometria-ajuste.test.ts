@@ -74,3 +74,40 @@ describe("pegar las líneas al borde", () => {
     expect(pegarAlBorde(g, nodos, [true, false, true], { x: 50, y: 90 }, 15)).toEqual(nodos);
   });
 });
+
+describe("la línea de la piel no se va al hueso", () => {
+  it("con tonos de piel, elige el borde piel-aire aunque el del hueso contraste más", () => {
+    // Columnas: hueso (220) hasta x=40, piel (110) hasta x=70, aire (40) después.
+    const ancho = 120;
+    const alto = 60;
+    const datos = new Float32Array(ancho * alto);
+    for (let y = 0; y < alto; y++)
+      for (let x = 0; x < ancho; x++) datos[y * ancho + x] = x < 40 ? 220 : x < 70 ? 110 : 40;
+    const g: ImagenGris = { datos, ancho, alto };
+    // Línea vertical en x=45, más cerca del borde del hueso que del de la piel.
+    const nodos = [4, 17, 30, 43, 56].map((y) => ({ x: 45, y }));
+    const fijo = [true, false, false, false, true];
+    const sinTonos = pegarAlBorde(g, nodos, fijo, { x: 0, y: 30 }, 30);
+    const conTonos = pegarAlBorde(g, nodos, fijo, { x: 0, y: 30 }, 30, { piel: { tejido: 110, aire: 40 } });
+    expect(Math.abs(sinTonos[2].x - 40)).toBeLessThan(3);
+    expect(Math.abs(conTonos[2].x - 70)).toBeLessThan(3);
+  });
+});
+
+describe("el apoyo nasal no se confunde con la piel", () => {
+  it("se queda con el primer borde piel-aire saliendo desde adentro", () => {
+    // Piel (110) hasta x=40, aire (40) hasta x=70, apoyo de plástico (115) hasta x=85, aire después.
+    const ancho = 120;
+    const alto = 60;
+    const datos = new Float32Array(ancho * alto);
+    for (let y = 0; y < alto; y++)
+      for (let x = 0; x < ancho; x++) datos[y * ancho + x] = x < 40 ? 110 : x < 70 ? 40 : x < 85 ? 115 : 40;
+    const g: ImagenGris = { datos, ancho, alto };
+    // La línea arranca cerca del apoyo (x=75).
+    const nodos = [4, 17, 30, 43, 56].map((y) => ({ x: 75, y }));
+    const r = pegarAlBorde(g, nodos, [true, false, false, false, true], { x: 0, y: 30 }, 40, {
+      piel: { tejido: 110, aire: 40 },
+    });
+    expect(Math.abs(r[2].x - 40)).toBeLessThan(3);
+  });
+});

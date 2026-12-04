@@ -176,40 +176,81 @@ function mediana(v: number[]): number {
   return o[Math.floor(o.length / 2)];
 }
 
+/** Perpendicular a la línea en el nodo `i`, apuntando hacia afuera de la estructura. */
+function normalHaciaAfuera(
+  lista: CoordenadaPunto[],
+  i: number,
+  interior: CoordenadaPunto
+): CoordenadaPunto | null {
+  const a = lista[Math.max(0, i - 1)];
+  const b = lista[Math.min(lista.length - 1, i + 1)];
+  const largo = Math.hypot(b.x - a.x, b.y - a.y);
+  if (largo < 1e-6) return null;
+  const n = { x: -(b.y - a.y) / largo, y: (b.x - a.x) / largo };
+  const p = lista[i];
+  return (p.x - interior.x) * n.x + (p.y - interior.y) * n.y < 0 ? { x: -n.x, y: -n.y } : n;
+}
+
+/** Tono de la piel por dentro y del aire por fuera, medidos en la placa. */
+export interface TonosDePiel {
+  tejido: number;
+  aire: number;
+}
+
 /**
  * Lleva los nodos libres de una línea al borde claro→oscuro más cercano.
  * `fijo[i]` = el nodo es un punto detectado y no se toca.
+ *
+ * Con `piel`, solo vale un borde con tejido blando adentro y aire afuera. Sin
+ * eso, la línea de la piel se iba al borde del hueso (frente, debajo del
+ * mentón), que contrasta más que la piel con el aire. Y vale el PRIMERO que se
+ * encuentra saliendo desde adentro: más afuera puede estar el apoyo nasal del
+ * cefalostato, que es de plástico y se ve del mismo tono que la piel.
  */
 export function pegarAlBorde(
   g: ImagenGris,
   nodos: CoordenadaPunto[],
   fijo: boolean[],
   interior: CoordenadaPunto,
-  alcance: number
+  alcance: number,
+  opciones: {
+    piel?: TonosDePiel;
+    /** Límite anatómico: dónde puede caer el nodo `i`. */
+    permitido?: (p: CoordenadaPunto, i: number) => boolean;
+    /** Cuánto puede salir hacia afuera (por defecto, lo mismo que hacia adentro). */
+    alcanceAfuera?: number;
+  } = {}
 ): CoordenadaPunto[] {
+  const { piel, permitido } = opciones;
+  const afueraMax = Math.min(alcance, opciones.alcanceAfuera ?? alcance);
+  const rango = piel ? piel.tejido - piel.aire : 0;
   let actual = nodos.map((p) => ({ ...p }));
   for (let vuelta = 0; vuelta < 2; vuelta++) {
     const desplaz: (number | null)[] = actual.map((p, i) => {
       if (fijo[i]) return 0;
-      const a = actual[Math.max(0, i - 1)];
-      const b = actual[Math.min(actual.length - 1, i + 1)];
-      let nx = -(b.y - a.y);
-      let ny = b.x - a.x;
-      const largo = Math.hypot(nx, ny);
-      if (largo < 1e-6) return null;
-      nx /= largo;
-      ny /= largo;
-      // La normal apunta hacia afuera de la estructura.
-      if ((p.x - interior.x) * nx + (p.y - interior.y) * ny < 0) {
-        nx = -nx;
-        ny = -ny;
-      }
+      const n = normalHaciaAfuera(actual, i, interior);
+      if (!n) return null;
       let mejor: number | null = null;
       let mejorNota = 0;
-      for (let s = -alcance; s <= alcance; s++) {
-        const adentro = muestra(g, p.x + (s - 2) * nx, p.y + (s - 2) * ny);
-        const afuera = muestra(g, p.x + (s + 2) * nx, p.y + (s + 2) * ny);
+      for (let s = -alcance; s <= afueraMax; s++) {
+        const adentro = muestra(g, p.x + (s - 2) * n.x, p.y + (s - 2) * n.y);
+        const afuera = muestra(g, p.x + (s + 2) * n.x, p.y + (s + 2) * n.y);
         if (Number.isNaN(adentro) || Number.isNaN(afuera)) continue;
+        if (piel) {
+          const lejosAdentro = muestra(g, p.x + (s - 5) * n.x, p.y + (s - 5) * n.y);
+          const lejosAfuera = muestra(g, p.x + (s + 5) * n.x, p.y + (s + 5) * n.y);
+          const esPiel =
+            (!permitido || permitido({ x: p.x + s * n.x, y: p.y + s * n.y }, i)) &&
+            adentro - afuera >= 6 &&
+            lejosAfuera <= piel.aire + 0.35 * rango &&
+            lejosAdentro >= piel.aire + 0.5 * rango &&
+            lejosAdentro <= piel.tejido + 0.6 * rango;
+          // Terminado el primer borde piel-aire, no se sigue buscando más afuera.
+          if (!esPiel) {
+            if (mejor !== null) break;
+            continue;
+          }
+        }
         // Claro adentro, oscuro afuera; a igual contraste gana el más cercano.
         const nota = (adentro - afuera) * (1 - 0.5 * (s / alcance) ** 2);
         if (nota > mejorNota) {
@@ -226,25 +267,47 @@ export function pegarAlBorde(
       const vecinos = [i - 1, i, i + 1]
         .map((j) => desplaz[j])
         .filter((v): v is number => typeof v === "number");
-      if (!vecinos.length) return p;
+      const n = normalHaciaAfuera(actual, i, interior);
+      if (!vecinos.length || !n) return p;
       const m = mediana(vecinos);
       const propio = desplaz[i];
-      const s = propio !== null && Math.abs(propio - m) <= alcance / 3 ? propio : m;
-      const a = actual[Math.max(0, i - 1)];
-      const b = actual[Math.min(actual.length - 1, i + 1)];
-      let nx = -(b.y - a.y);
-      let ny = b.x - a.x;
-      const largo = Math.hypot(nx, ny) || 1;
-      nx /= largo;
-      ny /= largo;
-      if ((p.x - interior.x) * nx + (p.y - interior.y) * ny < 0) {
-        nx = -nx;
-        ny = -ny;
-      }
-      return { x: p.x + s * nx, y: p.y + s * ny };
+      const s = Math.min(afueraMax, propio !== null && Math.abs(propio - m) <= alcance / 3 ? propio : m);
+      const q = { x: p.x + s * n.x, y: p.y + s * n.y };
+      // Seguir a los vecinos tampoco puede sacarlo de su límite.
+      return !permitido || permitido(q, i) ? q : p;
     });
   }
   return actual.map((p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 }));
+}
+
+const LINEAS_DE_PIEL = new Set(["perfil_blando", "perfil_blando_inf"]);
+
+/**
+ * Mide el tono de la piel y del aire justo a los lados de los puntos de piel que
+ * encontró el modelo (punta de la nariz, labios, mentón blando).
+ */
+export function medirTonosDePiel(
+  g: ImagenGris,
+  lineas: { nodos: CoordenadaPunto[]; interior: CoordenadaPunto; deteccion: boolean[] }[]
+): TonosDePiel | undefined {
+  const tejido: number[] = [];
+  const aire: number[] = [];
+  for (const { nodos, interior, deteccion } of lineas) {
+    nodos.forEach((p, i) => {
+      const n = deteccion[i] ? normalHaciaAfuera(nodos, i, interior) : null;
+      if (!n) return;
+      const t = muestra(g, p.x - 8 * n.x, p.y - 8 * n.y);
+      const a = muestra(g, p.x + 8 * n.x, p.y + 8 * n.y);
+      if (!Number.isNaN(t) && !Number.isNaN(a)) {
+        tejido.push(t);
+        aire.push(a);
+      }
+    });
+  }
+  if (tejido.length < 2) return undefined;
+  const tonos = { tejido: mediana(tejido), aire: mediana(aire) };
+  // Sin diferencia clara entre piel y aire, mejor no exigir nada.
+  return tonos.tejido - tonos.aire >= 10 ? tonos : undefined;
 }
 
 /** Líneas que se pegan al borde y desde qué punto interior se mira "afuera". */
@@ -282,6 +345,17 @@ export function ajustarLineasALaPlaca(
   const fijos = Object.keys(puntos).filter((id) => idsFijos.has(id) || enCuantas(id) > 1);
   const idDelNodo = (p: CoordenadaPunto) => Object.keys(puntos).find((id) => sobre(p, puntos[id]));
 
+  const tonos = medirTonosDePiel(
+    suave,
+    contornosBase
+      .filter((c) => LINEAS_DE_PIEL.has(c.id) && LINEAS_A_PEGAR[c.id](puntos))
+      .map((c) => ({
+        nodos: c.nodos ?? [],
+        interior: LINEAS_A_PEGAR[c.id](puntos)!,
+        deteccion: (c.nodos ?? []).map((p) => [...idsFijos].some((id) => sobre(p, puntos[id]))),
+      }))
+  );
+
   const resultado: Record<string, CoordenadaPunto[]> = {};
   const movidos: PuntosCefalometricosMap = { ...puntos };
   for (const c of contornosBase) {
@@ -297,7 +371,26 @@ export function ajustarLineasALaPlaca(
       }
     }
     const esFijo = (p: CoordenadaPunto) => fijos.some((id) => sobre(p, puntos[id]));
-    const pegados = pegarAlBorde(suave, densos, densos.map(esFijo), interior, alcance);
+    // Frente y nasion: la piel no está a más de 13 mm por delante del nasion óseo
+    // (S-Na mide unos 70 mm). Si no, el apoyo nasal del cefalostato apoyado sobre
+    // la piel se toma por piel: en una prueba dejó Na' a 20 mm.
+    let permitido: ((p: CoordenadaPunto, i: number) => boolean) | undefined;
+    const iNa = densos.findIndex((p) => sobre(p, puntos.Na_b));
+    if (c.id === "perfil_blando" && puntos.S && puntos.N && iNa >= 0) {
+      const { S, N } = puntos;
+      const sn = Math.hypot(N.x - S.x, N.y - S.y);
+      const u = { x: (N.x - S.x) / sn, y: (N.y - S.y) / sn };
+      const maximo = (13 / 70) * sn;
+      permitido = (p, i) => i > iNa || (p.x - N.x) * u.x + (p.y - N.y) * u.y <= maximo;
+    }
+    const esPiel = LINEAS_DE_PIEL.has(c.id);
+    const sn = puntos.S && puntos.N ? Math.hypot(puntos.N.x - puntos.S.x, puntos.N.y - puntos.S.y) : 0;
+    const pegados = pegarAlBorde(suave, densos, densos.map(esFijo), interior, alcance, {
+      piel: esPiel ? tonos : undefined,
+      permitido,
+      // La piel se corrige unos milímetros; más que eso es otro objeto (el apoyo nasal).
+      alcanceAfuera: esPiel && sn ? (6 / 70) * sn : undefined,
+    });
     resultado[c.id] = pegados;
     densos.forEach((p, i) => {
       const id = esFijo(p) ? undefined : idDelNodo(p);

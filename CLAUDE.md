@@ -517,6 +517,13 @@ al borde claro→oscuro de la imagen y se guardan como líneas corregidas
 (`calibracion.contornos`); los puntos de plantilla sobre esas líneas (G', Na',
 R2, R4…) se mueven con ellas. Límite: el apoyo nasal del cefalostato es un
 borde fuerte y puede llevarse G'. Molares e incisivos siguen siendo plantilla.
+Las líneas de PIEL (2026-12-04, probado con 2 placas de personas distintas)
+solo aceptan un borde con tejido adentro y aire afuera (tonos medidos junto a
+Pn, labios y Pog' del modelo), el PRIMERO saliendo desde adentro, a no más de
+6 mm hacia afuera, y en frente/nasion a no más de 13 mm delante de N (escala:
+S-Na = 70 mm). Sin eso la piel se pegaba al hueso (Me' sobre Me) o al apoyo
+nasal (Na' a 20 mm). Para depurar sin navegador: `npx vite-node` con un script
+que lea la placa en grises y llame a `ajustarLineasALaPlaca`.
 
 ## Los logos
 
@@ -589,7 +596,7 @@ genérico en el menú y la pestaña. Ahora (`src/lib/icono-desde-logo.ts`):
 ```bash
 npm run dev          # Vite (puerto 5173)
 npm run build        # tsc && vite build (el type-check bloquea el build)
-npm run test:run     # Vitest una corrida (327 tests)
+npm run test:run     # Vitest una corrida (329 tests)
 npm run lint         # eslint --max-warnings 0
 npm run type-check   # tsc --noEmit
 npm run instalacion  # regenera supabase/instalacion_completa.sql
