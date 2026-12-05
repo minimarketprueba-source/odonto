@@ -1,7 +1,7 @@
 // @ts-nocheck — Este archivo NO es parte de la app: corre en Deno, dentro de
 // Supabase (Edge Function). No entra en `tsconfig.json` ni en el build de Vite.
 // ============================================================================
-// Proxy seguro hacia Google Gemini 2.5 Flash (Cefalometría e informes IA)
+// Proxy seguro hacia Google Gemini 3.5 Flash (Cefalometría e informes IA)
 // ============================================================================
 // Lee la clave `gemini` guardada en `public.sistema_claves_api` (o la variable
 // GEMINI_API_KEY si estuviera configurada en Secrets) usando la clave de
@@ -27,8 +27,9 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const GEMINI_MODEL_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+const geminiEndpoint = (model: string) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 const MAX_IMAGEN_BASE64_CHARS = 8_000_000;
 
@@ -151,7 +152,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // --- 5. Llamar a Google Gemini desde el servidor ------------------------
+    // --- 5. Llamar a Google Gemini desde el servidor (primario + respaldo) ---
     const bodyGemini =
       accion === "cefalometria_puntos"
         ? {
@@ -166,31 +167,54 @@ Deno.serve(async (req: Request) => {
             generationConfig: {
               responseMimeType: "application/json",
               temperature: 0.1,
-              maxOutputTokens: 2048,
-              thinkingConfig: { thinkingBudget: 0 },
+              maxOutputTokens: 4096,
             },
           }
         : {
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.25 },
+            generationConfig: { temperature: 0.25, maxOutputTokens: 2048 },
           };
 
-    const resp = await fetch(GEMINI_MODEL_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": geminiKey,
-      },
-      body: JSON.stringify(bodyGemini),
-    });
+    let ultimoStatus = 502;
+    let ultimoDetalle = "";
 
-    if (!resp.ok) {
+    for (let i = 0; i < GEMINI_MODELS.length; i++) {
+      const modelo = GEMINI_MODELS[i];
+      const resp = await fetch(geminiEndpoint(modelo), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": geminiKey,
+        },
+        body: JSON.stringify(bodyGemini),
+      });
+
+      if (resp.ok) {
+        const json = await resp.json().catch(() => null);
+        const texto = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof texto === "string" && texto.trim()) {
+          return responder({ texto, modelo });
+        }
+        ultimoStatus = 502;
+        ultimoDetalle = "Gemini devolvió una respuesta vacía.";
+        continue;
+      }
+
       const errJson = await resp.json().catch(() => null);
       const rawDetalle =
         typeof errJson?.error?.message === "string" ? errJson.error.message.trim() : "";
       const detalleGoogle = rawDetalle
         ? rawDetalle.split(geminiKey).join("***").slice(0, 160)
         : "";
+
+      ultimoStatus = resp.status;
+      ultimoDetalle = detalleGoogle;
+
+      // Reintentar con modelo de respaldo ante cuota, saturación o modelo no habilitado
+      if ([404, 429, 500, 502, 503].includes(resp.status) && i < GEMINI_MODELS.length - 1) {
+        continue;
+      }
+
       const statusSalida = resp.status === 429 ? 429 : 502;
       return responder(
         {
@@ -207,13 +231,14 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const json = await resp.json().catch(() => null);
-    const texto = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (typeof texto !== "string" || !texto.trim()) {
-      return responder({ error: "Gemini devolvió una respuesta vacía." }, 502);
-    }
-
-    return responder({ texto });
+    return responder(
+      {
+        error:
+          ultimoDetalle || `No se pudo obtener respuesta de Gemini (HTTP ${ultimoStatus}).`,
+        statusGoogle: ultimoStatus,
+      },
+      ultimoStatus === 429 ? 429 : 502
+    );
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return responder({ error: `Error interno en gemini-proxy: ${msg}` }, 500);

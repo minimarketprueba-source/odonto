@@ -15,6 +15,7 @@ import {
 } from '@/types/cefalometria';
 
 const STORAGE_KEY_GEMINI = 'odonto_gemini_api_key';
+const GEMINI_DIRECT_MODEL = 'gemini-3.5-flash';
 
 function safeStorageGet(key: string): string {
   try {
@@ -295,7 +296,7 @@ function mapearRespuestaPuntosGemini(
 
 /**
  * Motor híbrido de autodigitalización cefalométrica:
- * 1) Si se autorizó enviar la placa (`usarGemini`), solicita coordenadas normalizadas a Gemini 2.5 Flash Vision
+ * 1) Si se autorizó enviar la placa (`usarGemini`), solicita coordenadas normalizadas a Gemini 3.5 Flash Vision
  *    primero a través del servidor (`gemini-proxy` en Supabase, con clave compartida) y, si no está disponible,
  *    con la clave local del navegador si existiera. Valida los puntos con `validarYCompletarPuntosIA`.
  * 2) Si no hay API key, está sin conexión o la placa bloquea lectura Canvas, aplica el detector local WebCeph.
@@ -360,7 +361,7 @@ export async function detectarPuntosConIA(
         let resp: Response | null = null;
         try {
           resp = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+            `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_DIRECT_MODEL}:generateContent?key=${encodeURIComponent(
               apiKey
             )}`,
             {
@@ -378,8 +379,7 @@ export async function detectarPuntosConIA(
                 generationConfig: {
                   responseMimeType: 'application/json',
                   temperature: 0.1,
-                  maxOutputTokens: 2048,
-                  thinkingConfig: { thinkingBudget: 0 },
+                  maxOutputTokens: 4096,
                 },
               }),
             }
@@ -560,7 +560,7 @@ export interface ResultadoInformeIA {
 }
 
 /**
- * Redacta diagnóstico clínico y plan de tratamiento usando Gemini 2.5 Flash cuando
+ * Redacta diagnóstico clínico y plan de tratamiento usando Gemini 3.5 Flash cuando
  * hay API key disponible, con respaldo inmediato al sistema experto local.
  */
 export async function generarInformeClinicoIA(
@@ -601,7 +601,7 @@ export async function generarInformeClinicoIA(
 
   try {
     const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_DIRECT_MODEL}:generateContent?key=${encodeURIComponent(
         apiKey
       )}`,
       {
@@ -609,7 +609,7 @@ export async function generarInformeClinicoIA(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.25 },
+          generationConfig: { temperature: 0.25, maxOutputTokens: 2048 },
         }),
       }
     );

@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "src/lib/cefalometria-ia.ts": {
-    "mtime": 1796429054.1463115,
-    "seen": 1796429154.533632,
-    "ast_hash": "60d405d4b999df8e330c45b45cbb27c9",
+    "mtime": 1796430097.2045596,
+    "seen": 1796430287.512477,
+    "ast_hash": "5799f235e33729f96710d77695f46c3b",
     "semantic_hash": ""
   },
   "src/lib/clinica.ts": {
@@ -1806,9 +1806,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/gemini-proxy/index.ts": {
-    "mtime": 1796429054.1804454,
-    "seen": 1796429154.533632,
-    "ast_hash": "54d6b24f6039fadfecb552a3f3ff3fe3",
+    "mtime": 1796430057.511868,
+    "seen": 1796430287.512477,
+    "ast_hash": "7529065323c3d26a670041c1e9054d1a",
     "semantic_hash": ""
   },
   "supabase/migrations/claves_api_sistema.sql": {
