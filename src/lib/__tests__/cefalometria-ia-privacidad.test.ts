@@ -304,4 +304,43 @@ describe("la radiografía no sale del equipo sin permiso", () => {
       vi.restoreAllMocks();
     }
   });
+
+  it("no pisa el error del servidor con una clave local vieja cuando gemini-proxy falla", async () => {
+    guardarGeminiApiKey("clave-local-vieja");
+    const fetchDirecto = vi.fn();
+    vi.stubGlobal("fetch", fetchDirecto);
+    vi.spyOn(clavesApi, "llamarGeminiServidor").mockResolvedValue({
+      ok: false,
+      motivo: "error_http",
+      detalle: "Google Gemini devolvió un error (HTTP 503)",
+    });
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
+      if (tag === "canvas") {
+        return {
+          width: 1005,
+          height: 803,
+          getContext: () => ({
+            drawImage: () => {},
+            fillStyle: "",
+            fillRect: () => {},
+            getImageData: () => ({ data: new Uint8ClampedArray(240 * 240 * 4) }),
+          }),
+          toDataURL: () => "data:image/jpeg;base64,ZmFrZQ==",
+        } as unknown as HTMLCanvasElement;
+      }
+      return origCreate(tag);
+    }) as typeof document.createElement);
+
+    try {
+      const fakeImg = { naturalWidth: 1005, naturalHeight: 803 } as HTMLImageElement;
+      const r = await detectarPuntosConIA(fakeImg, 1005, 803, false, true);
+
+      expect(fetchDirecto).not.toHaveBeenCalled();
+      expect(r.metodo).toBe("vision-local");
+      expect(r.detalle).toContain("HTTP 503");
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
 });

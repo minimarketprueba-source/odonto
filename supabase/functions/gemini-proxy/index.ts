@@ -16,7 +16,10 @@
 //   2. "Deploy a new function" → "Via Editor"
 //   3. Nombre EXACTO: gemini-proxy   (así la busca la app)
 //   4. BORRAR TODO el ejemplo que trae el editor y pegar este archivo entero.
-//   5. Deploy.
+//   5. IMPORTANTE: desactivar el interruptor "Verify JWT" (--no-verify-jwt), porque
+//      el proyecto firma los tokens de usuario con ES256 y esta función verifica la
+//      sesión y los permisos directamente con `admin.auth.getUser(token)`.
+//   6. Deploy.
 // ============================================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2";

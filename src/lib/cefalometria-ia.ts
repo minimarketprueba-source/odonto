@@ -357,7 +357,13 @@ export async function detectarPuntosConIA(
         errorGemini = `${resServidor.detalle || 'No respondió Gemini en el servidor.'} Se aplicó el detector anatómico local.`;
       }
 
-      if (apiKey) {
+      const puedeUsarRespaldoLocal =
+        !resServidor.ok &&
+        (resServidor.motivo === 'sin_sesion' ||
+          resServidor.motivo === 'no_desplegada' ||
+          resServidor.motivo === 'sin_clave');
+
+      if (apiKey && puedeUsarRespaldoLocal) {
         let resp: Response | null = null;
         try {
           resp = await fetch(
@@ -595,7 +601,13 @@ export async function generarInformeClinicoIA(
     return { texto: resServidor.texto.trim(), metodo: 'gemini' };
   }
 
-  if (!apiKey) {
+  const puedeUsarRespaldoLocal =
+    !resServidor.ok &&
+    (resServidor.motivo === 'sin_sesion' ||
+      resServidor.motivo === 'no_desplegada' ||
+      resServidor.motivo === 'sin_clave');
+
+  if (!apiKey || !puedeUsarRespaldoLocal) {
     return { texto: informeBase, metodo: 'experto-local' };
   }
 

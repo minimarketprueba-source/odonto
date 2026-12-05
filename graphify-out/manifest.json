@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "src/lib/cefalometria-ia.ts": {
-    "mtime": 1796430097.2045596,
-    "seen": 1796430287.512477,
-    "ast_hash": "5799f235e33729f96710d77695f46c3b",
+    "mtime": 1796430740.050704,
+    "seen": 1796430938.5383122,
+    "ast_hash": "1793a41ec73f76e42a8e25a52fec2f4d",
     "semantic_hash": ""
   },
   "src/lib/clinica.ts": {
@@ -1722,9 +1722,9 @@
     "semantic_hash": ""
   },
   "src/lib/__tests__/cefalometria-ia-privacidad.test.ts": {
-    "mtime": 1796429089.2038155,
-    "seen": 1796429154.533632,
-    "ast_hash": "9add43310d55d10365a65bc3fbeee8ab",
+    "mtime": 1796430740.0755198,
+    "seen": 1796430938.5383122,
+    "ast_hash": "fa19153a4ad1b5cf0ae567694b1163c4",
     "semantic_hash": ""
   },
   "src/lib/__tests__/importar-puntos.test.ts": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": ""
   },
   "src/api/claves-api.ts": {
-    "mtime": 1796421682.1955962,
-    "seen": 1796421812.236971,
-    "ast_hash": "2ecaf33f79d39e6d9c31aba4cfa1c83c",
+    "mtime": 1796430856.9558516,
+    "seen": 1796430938.5383122,
+    "ast_hash": "c4d6fe31884b153d15a33c46a93ce380",
     "semantic_hash": ""
   },
   "src/components/empresas/ClavesApiSistema.tsx": {
@@ -1806,9 +1806,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/gemini-proxy/index.ts": {
-    "mtime": 1796430057.511868,
-    "seen": 1796430287.512477,
-    "ast_hash": "7529065323c3d26a670041c1e9054d1a",
+    "mtime": 1796430717.280382,
+    "seen": 1796430938.5383122,
+    "ast_hash": "59f4bcbbe5bf3e1244182897abe6efe2",
     "semantic_hash": ""
   },
   "supabase/migrations/claves_api_sistema.sql": {

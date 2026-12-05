@@ -94,16 +94,22 @@ export async function guardarClaveApi(input: {
 export async function llamarGeminiServidor(
   payload: PayloadGeminiServidor
 ): Promise<RespuestaGeminiServidor> {
+  let token: string | undefined;
   try {
     if (!supabase?.auth?.getSession) {
       return { ok: false, motivo: "sin_sesion" };
     }
     const { data: sesion } = await supabase.auth.getSession();
-    const token = sesion?.session?.access_token;
-    if (!token) {
-      return { ok: false, motivo: "sin_sesion" };
-    }
+    token = sesion?.session?.access_token;
+  } catch {
+    return { ok: false, motivo: "sin_sesion" };
+  }
 
+  if (!token) {
+    return { ok: false, motivo: "sin_sesion" };
+  }
+
+  try {
     const res = await fetch(`${getSupabaseUrl()}/functions/v1/gemini-proxy`, {
       method: "POST",
       headers: {
