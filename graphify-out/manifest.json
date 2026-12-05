@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "src/components/cefalometria/CefalometriaEditor.tsx": {
-    "mtime": 1796428592.1392522,
-    "seen": 1796428687.358499,
-    "ast_hash": "af6b50a1945ace9880869fb7137d6c62",
+    "mtime": 1796429054.2087665,
+    "seen": 1796429154.533632,
+    "ast_hash": "e0b9464c7b31aa5cc3bffee54c5940a0",
     "semantic_hash": ""
   },
   "src/components/cefalometria/PanelBoltonNance.tsx": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "src/lib/cefalometria-ia.ts": {
-    "mtime": 1796428592.0995815,
-    "seen": 1796428687.358499,
-    "ast_hash": "011733efa7d3559260a4a3fad7eb10aa",
+    "mtime": 1796429054.1463115,
+    "seen": 1796429154.533632,
+    "ast_hash": "60d405d4b999df8e330c45b45cbb27c9",
     "semantic_hash": ""
   },
   "src/lib/clinica.ts": {
@@ -1722,9 +1722,9 @@
     "semantic_hash": ""
   },
   "src/lib/__tests__/cefalometria-ia-privacidad.test.ts": {
-    "mtime": 1796428622.4186003,
-    "seen": 1796428687.358499,
-    "ast_hash": "197c2a65656f6ed1ea37cf4cf7845ced",
+    "mtime": 1796429089.2038155,
+    "seen": 1796429154.533632,
+    "ast_hash": "9add43310d55d10365a65bc3fbeee8ab",
     "semantic_hash": ""
   },
   "src/lib/__tests__/importar-puntos.test.ts": {
@@ -1806,9 +1806,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/gemini-proxy/index.ts": {
-    "mtime": 1796421652.9883146,
-    "seen": 1796421812.236971,
-    "ast_hash": "ecca690596c81ba53b7450c6546b5877",
+    "mtime": 1796429054.1804454,
+    "seen": 1796429154.533632,
+    "ast_hash": "54d6b24f6039fadfecb552a3f3ff3fe3",
     "semantic_hash": ""
   },
   "supabase/migrations/claves_api_sistema.sql": {

@@ -221,6 +221,58 @@ export interface ResultadoDeteccionIA {
   detalle: string;
 }
 
+export function extraerMapaPuntosGemini(texto: string): Record<string, { x: number; y: number }> {
+  let limpio = (texto || '').trim();
+  if (!limpio) {
+    throw new Error('Respuesta vacía');
+  }
+  limpio = limpio.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  const ini = limpio.indexOf('{');
+  const fin = limpio.lastIndexOf('}');
+  if (ini >= 0 && fin > ini) {
+    limpio = limpio.slice(ini, fin + 1);
+  }
+  const crudo = JSON.parse(limpio) as unknown;
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) {
+    throw new Error('Objeto JSON inválido');
+  }
+
+  let fuente = crudo as Record<string, unknown>;
+  for (const wrapper of ['landmarks', 'puntos', 'points', 'hitos']) {
+    const sub = fuente[wrapper];
+    if (sub && typeof sub === 'object' && !Array.isArray(sub) && Object.keys(fuente).length <= 2) {
+      fuente = sub as Record<string, unknown>;
+      break;
+    }
+  }
+
+  const mapa: Record<string, { x: number; y: number }> = {};
+  for (const [id, val] of Object.entries(fuente)) {
+    if (!val) continue;
+    if (Array.isArray(val) && val.length >= 2) {
+      const x = Number(val[0]);
+      const y = Number(val[1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        mapa[id] = { x, y };
+      }
+      continue;
+    }
+    if (typeof val === 'object') {
+      const obj = val as { x?: unknown; y?: unknown };
+      const x = typeof obj.x === 'number' || typeof obj.x === 'string' ? Number(obj.x) : NaN;
+      const y = typeof obj.y === 'number' || typeof obj.y === 'string' ? Number(obj.y) : NaN;
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        mapa[id] = { x, y };
+      }
+    }
+  }
+
+  if (Object.keys(mapa).length === 0) {
+    throw new Error('Sin coordenadas válidas');
+  }
+  return mapa;
+}
+
 function mapearRespuestaPuntosGemini(
   texto: string,
   img: HTMLImageElement,
@@ -228,17 +280,15 @@ function mapearRespuestaPuntosGemini(
   imgH: number,
   puntosLocales: PuntosCefalometricosMap
 ): PuntosCefalometricosMap {
-  const parsed = JSON.parse(texto) as Record<string, { x?: number; y?: number }>;
+  const parsed = extraerMapaPuntosGemini(texto);
   const pxMap: PuntosCefalometricosMap = {};
   const naturalW = img.naturalWidth || imgW;
   const naturalH = img.naturalHeight || imgH;
   for (const [id, coord] of Object.entries(parsed)) {
-    if (coord && typeof coord.x === 'number' && typeof coord.y === 'number') {
-      pxMap[id] = {
-        x: (coord.x / 1000) * naturalW,
-        y: (coord.y / 1000) * naturalH,
-      };
-    }
+    pxMap[id] = {
+      x: (coord.x / 1000) * naturalW,
+      y: (coord.y / 1000) * naturalH,
+    };
   }
   return validarYCompletarPuntosIA(pxMap, naturalW, naturalH, false, puntosLocales);
 }
@@ -307,8 +357,9 @@ export async function detectarPuntosConIA(
       }
 
       if (apiKey) {
+        let resp: Response | null = null;
         try {
-          const resp = await fetch(
+          resp = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
               apiKey
             )}`,
@@ -327,33 +378,56 @@ export async function detectarPuntosConIA(
                 generationConfig: {
                   responseMimeType: 'application/json',
                   temperature: 0.1,
+                  maxOutputTokens: 2048,
+                  thinkingConfig: { thinkingBudget: 0 },
                 },
               }),
             }
           );
+        } catch {
+          errorGemini =
+            'Error de conexión con Gemini desde este navegador (guardá la clave en Supabase para usar el servidor); se aplicó el detector anatómico local.';
+        }
 
+        if (resp) {
           if (resp.ok) {
-            const json = await resp.json();
-            const texto: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (texto) {
-              const validados = mapearRespuestaPuntosGemini(
-                texto,
-                img,
-                imgW,
-                imgH,
-                puntosLocales
-              );
-              return {
-                puntos: validados,
-                metodo: 'gemini-vision',
-                detalle: 'Puntos localizados con Gemini Vision y validados sobre contornos anatómicos.',
-              };
+            try {
+              const json = await resp.json();
+              const texto: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (texto) {
+                const validados = mapearRespuestaPuntosGemini(
+                  texto,
+                  img,
+                  imgW,
+                  imgH,
+                  puntosLocales
+                );
+                return {
+                  puntos: validados,
+                  metodo: 'gemini-vision',
+                  detalle:
+                    'Puntos localizados con Gemini Vision y validados sobre contornos anatómicos.',
+                };
+              }
+              errorGemini =
+                'Gemini devolvió una respuesta vacía; se aplicó el detector anatómico local.';
+            } catch {
+              errorGemini =
+                'Gemini devolvió un formato inesperado; se aplicó el detector anatómico local.';
             }
           } else {
-            errorGemini = `No respondió Gemini (HTTP ${resp.status}); se aplicó el detector anatómico local.`;
+            const errJson = (await resp.json().catch(() => null)) as {
+              error?: { message?: unknown };
+            } | null;
+            const rawMsg =
+              typeof errJson?.error?.message === 'string' ? errJson.error.message.trim() : '';
+            const safeMsg = rawMsg
+              ? rawMsg.split(apiKey).join('***').slice(0, 140)
+              : '';
+            errorGemini = safeMsg
+              ? `No respondió Gemini (HTTP ${resp.status}: ${safeMsg}); se aplicó el detector anatómico local.`
+              : `No respondió Gemini (HTTP ${resp.status}); se aplicó el detector anatómico local.`;
           }
-        } catch {
-          errorGemini = 'Error de conexión con Gemini; se aplicó el detector anatómico local.';
         }
       }
     }

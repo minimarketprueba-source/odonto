@@ -3,6 +3,7 @@ import * as clavesApi from "@/api/claves-api";
 import {
   calcularZonasMascaraPrivacidad,
   detectarPuntosConIA,
+  extraerMapaPuntosGemini,
   guardarGeminiApiKey,
   validarYCompletarPuntosIA,
 } from "@/lib/cefalometria-ia";
@@ -236,5 +237,71 @@ describe("la radiografía no sale del equipo sin permiso", () => {
     expect(final.Pn).toEqual(gemini.Pn);
     expect(final.UL).toEqual(gemini.UL);
     expect(final.Pog_b).toEqual(gemini.Pog_b);
+  });
+
+  it("extraerMapaPuntosGemini tolera bloques markdown, envoltorios, strings numéricos y tuplas [x,y]", () => {
+    const crudo = [
+      "Aquí están los hitos:",
+      "```json",
+      JSON.stringify({
+        landmarks: {
+          S: { x: "500", y: 220 },
+          N: [760, 160],
+          Me: { x: 750, y: "710" },
+        },
+      }),
+      "```",
+    ].join("\n");
+
+    expect(extraerMapaPuntosGemini(crudo)).toEqual({
+      S: { x: 500, y: 220 },
+      N: { x: 760, y: 160 },
+      Me: { x: 750, y: 710 },
+    });
+  });
+
+  it("informa el motivo seguro de Google en HTTP 400 sin filtrar la API key", async () => {
+    const claveSecreta = "AIzaClaveSecretaNoFiltrar1234";
+    guardarGeminiApiKey(claveSecreta);
+    vi.spyOn(clavesApi, "llamarGeminiServidor").mockResolvedValue({ ok: false, motivo: "sin_clave" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        json: async () => ({
+          error: { message: `API key not valid. Received ${claveSecreta}` },
+        }),
+      })
+    );
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
+      if (tag === "canvas") {
+        return {
+          width: 1005,
+          height: 803,
+          getContext: () => ({
+            drawImage: () => {},
+            fillStyle: "",
+            fillRect: () => {},
+            getImageData: () => ({ data: new Uint8ClampedArray(240 * 240 * 4) }),
+          }),
+          toDataURL: () => "data:image/jpeg;base64,ZmFrZQ==",
+        } as unknown as HTMLCanvasElement;
+      }
+      return origCreate(tag);
+    }) as typeof document.createElement);
+
+    try {
+      const fakeImg = { naturalWidth: 1005, naturalHeight: 803 } as HTMLImageElement;
+      const r = await detectarPuntosConIA(fakeImg, 1005, 803, false, true);
+
+      expect(r.metodo).toBe("vision-local");
+      expect(r.detalle).toContain("HTTP 400");
+      expect(r.detalle).toContain("API key not valid");
+      expect(r.detalle).not.toContain(claveSecreta);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

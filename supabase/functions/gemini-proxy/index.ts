@@ -166,6 +166,8 @@ Deno.serve(async (req: Request) => {
             generationConfig: {
               responseMimeType: "application/json",
               temperature: 0.1,
+              maxOutputTokens: 2048,
+              thinkingConfig: { thinkingBudget: 0 },
             },
           }
         : {
@@ -183,14 +185,23 @@ Deno.serve(async (req: Request) => {
     });
 
     if (!resp.ok) {
+      const errJson = await resp.json().catch(() => null);
+      const rawDetalle =
+        typeof errJson?.error?.message === "string" ? errJson.error.message.trim() : "";
+      const detalleGoogle = rawDetalle
+        ? rawDetalle.split(geminiKey).join("***").slice(0, 160)
+        : "";
       const statusSalida = resp.status === 429 ? 429 : 502;
       return responder(
         {
           error:
             resp.status === 429
               ? "Se alcanzó el límite temporal de consultas de Gemini."
-              : `Google Gemini devolvió un error (HTTP ${resp.status}).`,
+              : detalleGoogle
+                ? `Google Gemini devolvió un error (HTTP ${resp.status}): ${detalleGoogle}`
+                : `Google Gemini devolvió un error (HTTP ${resp.status}).`,
           statusGoogle: resp.status,
+          ...(detalleGoogle ? { detalleGoogle } : {}),
         },
         statusSalida
       );

@@ -70,7 +70,7 @@ import {
   Minimize2,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { consultarGeminiEnServidor } from '@/api/claves-api';
+import { consultarGeminiEnServidor, guardarClaveApi } from '@/api/claves-api';
 import { esRutaDeposito, useUrlImagenCefalometria } from '@/api/cefalometria';
 import { imprimirInformeCefalometrico } from '@/lib/imprimir';
 import { showSwal } from '@/components/ui/swal';
@@ -234,7 +234,33 @@ export function CefalometriaEditor({
   const [metodoDeteccionIA, setMetodoDeteccionIA] = useState<'gemini-vision' | 'vision-local' | null>(null);
   const [mostrarConfigIA, setMostrarConfigIA] = useState(false);
   const [geminiEnServidor, setGeminiEnServidor] = useState(false);
+  const [guardandoClaveServidor, setGuardandoClaveServidor] = useState(false);
   const [geminiKeyInput, setGeminiKeyInput] = useState<string>(() => obtenerGeminiApiKey());
+
+  const handleGuardarClaveEnSupabase = async (valor: string) => {
+    const limpia = valor.trim();
+    if (!limpia) {
+      toast.error('Pegá primero la clave de Google Gemini.');
+      return;
+    }
+    setGuardandoClaveServidor(true);
+    try {
+      await guardarClaveApi({
+        clave: 'gemini',
+        valor: limpia,
+        descripcion: 'Cefalometría con IA e informes clínicos',
+      });
+      setGeminiEnServidor(true);
+      guardarGeminiApiKey('');
+      setGeminiKeyInput('');
+      setMostrarConfigIA(false);
+      toast.success('Clave de Gemini guardada en Supabase para todos los equipos.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo guardar la clave en Supabase.');
+    } finally {
+      setGuardandoClaveServidor(false);
+    }
+  };
   const [informeIA, setInformeIA] = useState<string>(estudio.notas || '');
   const [generandoInformeIA, setGenerandoInformeIA] = useState(false);
 
@@ -2202,6 +2228,19 @@ export function CefalometriaEditor({
                         Clave compartida activa (Supabase)
                       </p>
                     )}
+                    {permiteImportarPuntos && !geminiEnServidor && geminiKeyInput.trim() && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={guardandoClaveServidor}
+                        onClick={() => handleGuardarClaveEnSupabase(geminiKeyInput)}
+                        className="w-full h-7 text-[10px] border-emerald-500/50 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 gap-1"
+                      >
+                        {guardandoClaveServidor && <Loader2 className="w-3 h-3 animate-spin" />}
+                        Subir mi clave a Supabase (para todos)
+                      </Button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setMostrarConfigIA((v) => !v)}
@@ -2223,7 +2262,7 @@ export function CefalometriaEditor({
                           onChange={(e) => setGeminiKeyInput(e.target.value)}
                           className="h-7 bg-slate-900 border-slate-700 text-[11px]"
                         />
-                        <div className="flex gap-1.5">
+                        <div className="flex flex-wrap gap-1.5">
                           <Button
                             size="sm"
                             variant="outline"
@@ -2237,8 +2276,20 @@ export function CefalometriaEditor({
                             }}
                             className="h-6 px-2 text-[10px] border-slate-600 bg-slate-900 text-slate-200"
                           >
-                            Guardar clave
+                            Guardar local
                           </Button>
+                          {permiteImportarPuntos && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={guardandoClaveServidor || !geminiKeyInput.trim()}
+                              onClick={() => handleGuardarClaveEnSupabase(geminiKeyInput)}
+                              className="h-6 px-2 text-[10px] border-emerald-600/60 bg-emerald-950/60 text-emerald-200"
+                            >
+                              {guardandoClaveServidor ? 'Subiendo…' : 'Guardar en Supabase'}
+                            </Button>
+                          )}
                           <span className="text-[10px] text-slate-500 self-center">
                             Sin clave usa detector local.
                           </span>
