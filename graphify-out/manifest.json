@@ -1716,9 +1716,9 @@
     "semantic_hash": ""
   },
   "src/lib/__tests__/cefalometria-ajuste.test.ts": {
-    "mtime": 1796428622.4405217,
-    "seen": 1796428687.358499,
-    "ast_hash": "be9210a5884a040d4088baa43b591dde",
+    "mtime": 1796431445.1738129,
+    "seen": 1796431523.9282706,
+    "ast_hash": "601850fa393a9a2a9f037a191215f7b0",
     "semantic_hash": ""
   },
   "src/lib/__tests__/cefalometria-ia-privacidad.test.ts": {
@@ -1752,9 +1752,9 @@
     "semantic_hash": ""
   },
   "src/lib/cefalometria-ajuste.ts": {
-    "mtime": 1796428592.1191642,
-    "seen": 1796428687.358499,
-    "ast_hash": "5bb4c08a7ce1465832120fd1b164046c",
+    "mtime": 1796431406.0561593,
+    "seen": 1796431523.9282706,
+    "ast_hash": "baaa82ffdf1cc29a2ba4bf64f7df3363",
     "semantic_hash": ""
   },
   "src/lib/importar-puntos.ts": {

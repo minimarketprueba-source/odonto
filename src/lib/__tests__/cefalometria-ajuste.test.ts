@@ -157,4 +157,100 @@ describe("ajuste de puntos blandos con muestra de piel separada", () => {
     expect(Math.abs(liberandoBlandos.puntos.UL.x - bordeX)).toBeLessThan(Math.abs(puntos.UL.x - bordeX));
     expect(Math.abs(liberandoBlandos.puntos.Pog_b.x - bordeX)).toBeLessThan(Math.abs(puntos.Pog_b.x - bordeX));
   });
+
+  it("reconstruye nariz, labios y mentón blando sobre el borde real piel-aire ignorando apoyo nasal y cadena metálica", () => {
+    const ancho = 1100;
+    const alto = 850;
+    const datos = new Float32Array(ancho * alto).fill(28);
+
+    // Perfil facial continuo de referencia (y -> x)
+    const nodosReal: Array<[number, number]> = [
+      [150, 790],
+      [215, 798], // G_b
+      [255, 786], // Na_b
+      [415, 880], // Pn
+      [465, 830], // Sn
+      [505, 848], // UL
+      [530, 826], // Em
+      [555, 842], // LL
+      [600, 812], // B_b
+      [660, 824], // Pog_b
+      [705, 800],
+      [720, 760], // Me_b
+    ];
+    const xPerfil = (y: number): number => {
+      if (y <= nodosReal[0][0]) return nodosReal[0][1];
+      if (y >= nodosReal[nodosReal.length - 1][0]) return -1;
+      for (let i = 0; i < nodosReal.length - 1; i++) {
+        const [y0, x0] = nodosReal[i];
+        const [y1, x1] = nodosReal[i + 1];
+        if (y >= y0 && y <= y1) {
+          return x0 + ((y - y0) / (y1 - y0)) * (x1 - x0);
+        }
+      }
+      return -1;
+    };
+
+    for (let y = 140; y < 721; y++) {
+      const xLim = xPerfil(y);
+      if (xLim < 0) continue;
+      for (let x = 250; x <= Math.round(xLim); x++) {
+        // Hueso más brillante atrás, tejido blando adelante (~125)
+        datos[y * ancho + x] = x < 775 && y >= 220 && y <= 705 ? 185 : 125;
+      }
+    }
+    // Apoyo plástico del cefalostato flotando en el aire frente a la frente
+    for (let y = 160; y <= 240; y++) {
+      for (let x = 820; x <= 836; x++) datos[y * ancho + x] = 120;
+    }
+    // Cadena metálica calibradora vertical muy a la derecha en el aire
+    for (let y = 140; y <= 760; y++) {
+      if (y % 18 < 9) {
+        for (let x = 980; x <= 992; x++) datos[y * ancho + x] = 225;
+      }
+    }
+
+    const g: ImagenGris = { datos, ancho, alto };
+    const plantilla = generarPlantillaWebCeph(ancho, alto);
+    const puntos = {
+      ...plantilla,
+      S: { x: 450, y: 270 },
+      N: { x: 760, y: 240 },
+      ANS: { x: 800, y: 450 },
+      A: { x: 792, y: 472 },
+      U1I: { x: 805, y: 515 },
+      L1I: { x: 798, y: 530 },
+      B: { x: 780, y: 605 },
+      Pog: { x: 782, y: 665 },
+      Me: { x: 760, y: 705 },
+      // Hitos blandos inicialmente desfasados (como Pn ~38px abajo)
+      Pn: { x: 895, y: 453 },
+      Sn: { x: 845, y: 480 },
+      UL: { x: 868, y: 520 },
+      Em: { x: 848, y: 545 },
+      LL: { x: 862, y: 570 },
+      Pog_b: { x: 844, y: 675 },
+      Me_b: { x: 760, y: 735 },
+    };
+
+    const res = ajustarLineasALaPlaca(
+      g,
+      puntos,
+      new Set(["S", "N", "Me", "Go", "Ar", "Co", "Po"]),
+      new Set(["Pn", "Sn", "UL", "Em", "LL", "Pog_b"])
+    );
+
+    expect(Math.hypot(res.puntos.Pn.x - 880, res.puntos.Pn.y - 415)).toBeLessThanOrEqual(4);
+    expect(Math.hypot(res.puntos.Sn.x - 830, res.puntos.Sn.y - 465)).toBeLessThanOrEqual(4);
+    expect(Math.hypot(res.puntos.UL.x - 848, res.puntos.UL.y - 505)).toBeLessThanOrEqual(4);
+    expect(Math.hypot(res.puntos.Em.x - 826, res.puntos.Em.y - 530)).toBeLessThanOrEqual(4);
+    expect(Math.hypot(res.puntos.LL.x - 842, res.puntos.LL.y - 555)).toBeLessThanOrEqual(4);
+    expect(Math.hypot(res.puntos.B_b.x - 812, res.puntos.B_b.y - 600)).toBeLessThanOrEqual(4);
+    expect(Math.hypot(res.puntos.Pog_b.x - 824, res.puntos.Pog_b.y - 660)).toBeLessThanOrEqual(4);
+    expect(Math.abs(res.puntos.Me_b.y - 720)).toBeLessThanOrEqual(4);
+    // La frente no se va al apoyo plástico (820) ni al metal (980)
+    expect(res.puntos.Na_b.x).toBeLessThan(800);
+    expect(res.contornos.perfil_blando?.length).toBeGreaterThanOrEqual(6);
+    expect(res.contornos.perfil_blando_inf?.length).toBeGreaterThanOrEqual(4);
+  });
 });
